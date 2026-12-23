@@ -1,3 +1,9 @@
+## [1.2.1](https://github.com/NaxonM/morphe-jumpjump-patches/compare/v1.2.0...v1.2.1) (2026-12-23)
+
+### 🐛 Bug Fixes
+
+* revert Mod Theme picker and show MOD info pill only on Home screen ([2da2f11](https://github.com/NaxonM/morphe-jumpjump-patches/commit/2da2f11e0e70bb216e3abfe0d7eaa69bea5cb6bc))
+
 ## [1.2.0](https://github.com/NaxonM/morphe-jumpjump-patches/compare/v1.1.3...v1.2.0) (2026-12-23)
 
 ### ✨ New Features

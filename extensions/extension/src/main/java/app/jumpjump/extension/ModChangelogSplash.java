@@ -38,10 +38,83 @@ public final class ModChangelogSplash {
     public static final String ACTION_SHOW_MOD_INFO = "app.jumpjump.action.SHOW_MOD_INFO";
     private static final String PREFS_NAME = "morphe_mod_splash";
     private static final String KEY_HIDE = "hide_splash_v365";
+    private static final String KEY_THEME = "mod_theme_idx";
     private static final String BADGE_TAG = "jj_mod_badge_overlay";
     private static volatile boolean shownInProcess = false;
     private static WeakReference<Dialog> activeDialogRef = null;
     private static WeakReference<View> badgeDotRef = null;
+    private static WeakReference<GradientDrawable> pillButtonBgRef = null;
+    private static WeakReference<TextView> pillButtonTextRef = null;
+
+    private static final class ThemePreset {
+        final String name;
+        final int bgTop;
+        final int bgMid;
+        final int bgBot;
+        final int cardBg;
+        final int cardStroke;
+        final int accent;
+        final int accentSoftBg;
+        final int accentText;
+
+        ThemePreset(String name, int bgTop, int bgMid, int bgBot, int cardBg, int cardStroke,
+                    int accent, int accentSoftBg, int accentText) {
+            this.name = name;
+            this.bgTop = bgTop;
+            this.bgMid = bgMid;
+            this.bgBot = bgBot;
+            this.cardBg = cardBg;
+            this.cardStroke = cardStroke;
+            this.accent = accent;
+            this.accentSoftBg = accentSoftBg;
+            this.accentText = accentText;
+        }
+    }
+
+    private static final ThemePreset[] THEMES = new ThemePreset[]{
+            new ThemePreset("Blue",    0xFF0A101E, 0xFF101B32, 0xFF0B1324, 0xFF142038, 0xFF233554, 0xFF2563EB, 0xFF142442, 0xFF93C5FD),
+            new ThemePreset("Emerald", 0xFF071612, 0xFF0C2720, 0xFF081A15, 0xFF102C25, 0xFF1D4B3F, 0xFF059669, 0xFF0F352A, 0xFF6EE7B7),
+            new ThemePreset("Violet",  0xFF110A21, 0xFF1D1236, 0xFF130B24, 0xFF21163C, 0xFF392766, 0xFF7C3AED, 0xFF28184B, 0xFFC4B5FD),
+            new ThemePreset("Crimson", 0xFF1A0A10, 0xFF2C111C, 0xFF1D0B12, 0xFF301520, 0xFF542537, 0xFFE11D48, 0xFF3B1523, 0xFFFDA4AF),
+    };
+
+    private static ThemePreset currentTheme(Context ctx) {
+        int idx = 0;
+        try {
+            SharedPreferences prefs = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+            idx = prefs.getInt(KEY_THEME, 0);
+        } catch (Throwable ignored) {
+        }
+        if (idx < 0 || idx >= THEMES.length) {
+            idx = 0;
+        }
+        return THEMES[idx];
+    }
+
+    private static int currentThemeIndex(Context ctx) {
+        try {
+            int idx = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getInt(KEY_THEME, 0);
+            return (idx >= 0 && idx < THEMES.length) ? idx : 0;
+        } catch (Throwable ignored) {
+            return 0;
+        }
+    }
+
+    private static void applyPillTheme(Context ctx, ThemePreset theme) {
+        if (pillButtonBgRef != null) {
+            GradientDrawable bg = pillButtonBgRef.get();
+            if (bg != null) {
+                bg.setColor(theme.accentSoftBg);
+                bg.setStroke(dp(ctx, 1), theme.accent);
+            }
+        }
+        if (pillButtonTextRef != null) {
+            TextView tv = pillButtonTextRef.get();
+            if (tv != null) {
+                tv.setTextColor(theme.accentText);
+            }
+        }
+    }
 
     private ModChangelogSplash() {
     }
@@ -93,11 +166,30 @@ public final class ModChangelogSplash {
                     if (content == null || content.findViewWithTag(BADGE_TAG) != null) {
                         return;
                     }
-                    FrameLayout hit = new FrameLayout(activity);
-                    hit.setTag(BADGE_TAG);
-                    hit.setContentDescription("Mod Info & Updates");
-                    hit.setClickable(true);
-                    hit.setFocusable(true);
+                    ThemePreset theme = currentTheme(activity);
+
+                    LinearLayout pill = new LinearLayout(activity);
+                    pill.setTag(BADGE_TAG);
+                    pill.setOrientation(LinearLayout.HORIZONTAL);
+                    pill.setGravity(Gravity.CENTER);
+                    pill.setContentDescription("Mod Info & Updates");
+                    pill.setClickable(true);
+                    pill.setFocusable(true);
+                    pill.setPadding(dp(activity, 10), dp(activity, 4), dp(activity, 10), dp(activity, 4));
+                    GradientDrawable pillBg = new GradientDrawable();
+                    pillBg.setColor(theme.accentSoftBg);
+                    pillBg.setCornerRadius(dp(activity, 999));
+                    pillBg.setStroke(dp(activity, 1), theme.accent);
+                    pill.setBackground(pillBg);
+                    pillButtonBgRef = new WeakReference<GradientDrawable>(pillBg);
+
+                    TextView label = new TextView(activity);
+                    label.setText("\u24D8 MOD");
+                    label.setTextColor(theme.accentText);
+                    label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+                    label.setTypeface(Typeface.DEFAULT_BOLD);
+                    pill.addView(label);
+                    pillButtonTextRef = new WeakReference<TextView>(label);
 
                     // Subtle indicator dot shown only when a newer patch release is detected.
                     final View updateDot = new View(activity);
@@ -106,14 +198,12 @@ public final class ModChangelogSplash {
                     dotBg.setColor(0xFF22C55E);
                     updateDot.setBackground(dotBg);
                     updateDot.setVisibility(View.GONE);
-                    FrameLayout.LayoutParams dotLp = new FrameLayout.LayoutParams(
-                            dp(activity, 7), dp(activity, 7), Gravity.TOP | Gravity.START);
-                    dotLp.topMargin = dp(activity, 6);
-                    dotLp.leftMargin = dp(activity, 4);
-                    hit.addView(updateDot, dotLp);
+                    LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dp(activity, 6), dp(activity, 6));
+                    dotLp.leftMargin = dp(activity, 5);
+                    pill.addView(updateDot, dotLp);
                     badgeDotRef = new WeakReference<View>(updateDot);
 
-                    hit.setOnClickListener(new View.OnClickListener() {
+                    pill.setOnClickListener(new View.OnClickListener() {
                         @Override
                         public void onClick(View v) {
                             postDialog(activity, true);
@@ -122,11 +212,11 @@ public final class ModChangelogSplash {
 
                     int statusH = sysDimen(activity, "status_bar_height", 28);
                     FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-                            dp(activity, 98), dp(activity, 26), Gravity.TOP | Gravity.END);
-                    lp.topMargin = Math.max(statusH - dp(activity, 2), dp(activity, 24));
-                    lp.rightMargin = dp(activity, 4);
-                    content.addView(hit, lp);
-                    hit.bringToFront();
+                            ViewGroup.LayoutParams.WRAP_CONTENT, dp(activity, 28), Gravity.TOP | Gravity.END);
+                    lp.topMargin = statusH + dp(activity, 27);
+                    lp.rightMargin = dp(activity, 56);
+                    content.addView(pill, lp);
+                    pill.bringToFront();
 
                     PatchUpdateChecker.checkInBackground(activity, false, new PatchUpdateChecker.Callback() {
                         @Override
@@ -134,7 +224,7 @@ public final class ModChangelogSplash {
                             setBadgeDotVisible(hasUpdate);
                         }
                     });
-                    Log.i("JJ_SPLASH", "Attached clickable overlay over 3.6.5 MOD badge");
+                    Log.i("JJ_SPLASH", "Attached visible MOD info pill on top bar");
                 } catch (Throwable t) {
                     Log.e("JJ_SPLASH", "attachBadgeOverlay error", t);
                 }
@@ -271,6 +361,8 @@ public final class ModChangelogSplash {
         String lang = currentLang(activity);
         boolean isRtl = "fa".equals(lang) || "ar".equals(lang);
         LocalizedCopy copy = copyFor(lang);
+        final ThemePreset theme = currentTheme(activity);
+        final int selectedThemeIdx = currentThemeIndex(activity);
 
         final Dialog dialog = new Dialog(activity, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
         dialog.setCancelable(true);
@@ -287,7 +379,7 @@ public final class ModChangelogSplash {
         }
         GradientDrawable bg = new GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0xFF0A101E, 0xFF101B32, 0xFF0B1324}
+                new int[]{theme.bgTop, theme.bgMid, theme.bgBot}
         );
         root.setBackground(bg);
         int padH = dp(activity, 20);
@@ -298,15 +390,15 @@ public final class ModChangelogSplash {
         // Badge pill
         TextView badge = new TextView(activity);
         badge.setText("JumpJump VPN 3.6.5  •  MOD");
-        badge.setTextColor(0xFF93C5FD);
+        badge.setTextColor(theme.accentText);
         badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         badge.setTypeface(Typeface.DEFAULT_BOLD);
         badge.setGravity(Gravity.CENTER);
         badge.setPadding(dp(activity, 14), dp(activity, 6), dp(activity, 14), dp(activity, 6));
         GradientDrawable badgeBg = new GradientDrawable();
-        badgeBg.setColor(0xFF142442);
+        badgeBg.setColor(theme.accentSoftBg);
         badgeBg.setCornerRadius(dp(activity, 999));
-        badgeBg.setStroke(dp(activity, 1), 0xFF2563EB);
+        badgeBg.setStroke(dp(activity, 1), theme.accent);
         badge.setBackground(badgeBg);
         LinearLayout.LayoutParams badgeLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -405,11 +497,53 @@ public final class ModChangelogSplash {
         list.setOrientation(LinearLayout.VERTICAL);
 
         for (String[] row : copy.rows) {
-            list.addView(buildDiffCard(activity, row[0], row[1], row[2], isRtl));
+            list.addView(buildDiffCard(activity, row[0], row[1], row[2], isRtl, theme));
         }
 
         scroll.addView(list);
         root.addView(scroll, scrollLp);
+
+        // Mod UI Theme selector row (4 accent presets for Splash & MOD pill)
+        LinearLayout themeRow = new LinearLayout(activity);
+        themeRow.setOrientation(LinearLayout.HORIZONTAL);
+        themeRow.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams trLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        trLp.bottomMargin = dp(activity, 10);
+
+        TextView themeLabel = new TextView(activity);
+        themeLabel.setText(isRtl ? "تم مود:" : "Mod Theme:");
+        themeLabel.setTextColor(0xFFCBD5E1);
+        themeLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+        LinearLayout.LayoutParams tlLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        tlLp.setMarginEnd(dp(activity, 10));
+        themeRow.addView(themeLabel, tlLp);
+
+        for (int i = 0; i < THEMES.length; i++) {
+            final int presetIdx = i;
+            final ThemePreset p = THEMES[i];
+            View swatch = new View(activity);
+            GradientDrawable swBg = new GradientDrawable();
+            swBg.setShape(GradientDrawable.OVAL);
+            swBg.setColor(p.accent);
+            swBg.setStroke(dp(activity, i == selectedThemeIdx ? 3 : 1), i == selectedThemeIdx ? Color.WHITE : 0x55FFFFFF);
+            swatch.setBackground(swBg);
+            swatch.setContentDescription(p.name);
+            LinearLayout.LayoutParams swLp = new LinearLayout.LayoutParams(dp(activity, 26), dp(activity, 26));
+            swLp.setMarginEnd(dp(activity, 10));
+            swatch.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    prefs.edit().putInt(KEY_THEME, presetIdx).apply();
+                    applyPillTheme(activity, p);
+                    dialog.dismiss();
+                    showDialog(activity, prefs, true);
+                }
+            });
+            themeRow.addView(swatch, swLp);
+        }
+        root.addView(themeRow, trLp);
 
         // Don't show again checkbox (pre-checked if already suppressed and opened via shortcut)
         final CheckBox dontShow = new CheckBox(activity);
@@ -417,7 +551,7 @@ public final class ModChangelogSplash {
         dontShow.setChecked(prefs.getBoolean(KEY_HIDE, false));
         dontShow.setTextColor(0xFFCBD5E1);
         dontShow.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        dontShow.setButtonTintList(ColorStateList.valueOf(0xFF3B82F6));
+        dontShow.setButtonTintList(ColorStateList.valueOf(theme.accent));
         LinearLayout.LayoutParams cbLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         cbLp.bottomMargin = dp(activity, 12);
@@ -431,14 +565,14 @@ public final class ModChangelogSplash {
 
         Button repoBtn = new Button(activity);
         repoBtn.setText(copy.repoLabel);
-        repoBtn.setTextColor(0xFFBFDBFE);
+        repoBtn.setTextColor(theme.accentText);
         repoBtn.setAllCaps(false);
         repoBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
         repoBtn.setTypeface(Typeface.DEFAULT_BOLD);
         GradientDrawable repoBg = new GradientDrawable();
-        repoBg.setColor(0xFF142038);
+        repoBg.setColor(theme.cardBg);
         repoBg.setCornerRadius(dp(activity, 12));
-        repoBg.setStroke(dp(activity, 1), 0xFF3B82F6);
+        repoBg.setStroke(dp(activity, 1), theme.accent);
         repoBtn.setBackground(repoBg);
         repoBtn.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -461,7 +595,7 @@ public final class ModChangelogSplash {
         cta.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
         cta.setTypeface(Typeface.DEFAULT_BOLD);
         GradientDrawable btnBg = new GradientDrawable();
-        btnBg.setColor(0xFF2563EB);
+        btnBg.setColor(theme.accent);
         btnBg.setCornerRadius(dp(activity, 12));
         cta.setBackground(btnBg);
         cta.setOnClickListener(new View.OnClickListener() {
@@ -482,13 +616,13 @@ public final class ModChangelogSplash {
         Log.i("JJ_SPLASH", "Displayed changelog splash for lang=" + lang + " forced=" + forced);
     }
 
-    private static View buildDiffCard(Context ctx, String heading, String origText, String modText, boolean isRtl) {
+    private static View buildDiffCard(Context ctx, String heading, String origText, String modText, boolean isRtl, ThemePreset theme) {
         LinearLayout card = new LinearLayout(ctx);
         card.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable cardBg = new GradientDrawable();
-        cardBg.setColor(0xFF142038);
+        cardBg.setColor(theme.cardBg);
         cardBg.setCornerRadius(dp(ctx, 12));
-        cardBg.setStroke(dp(ctx, 1), 0xFF233554);
+        cardBg.setStroke(dp(ctx, 1), theme.cardStroke);
         card.setBackground(cardBg);
         card.setPadding(dp(ctx, 14), dp(ctx, 11), dp(ctx, 14), dp(ctx, 11));
         LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(

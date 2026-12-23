@@ -1,3 +1,9 @@
+## [1.1.3](https://github.com/NaxonM/morphe-jumpjump-patches/compare/v1.1.2...v1.1.3) (2026-12-23)
+
+### 🐛 Bug Fixes
+
+* sync live update dot on 3.6.5 MOD badge and add Add-to-Morphe badge to README ([965a7ea](https://github.com/NaxonM/morphe-jumpjump-patches/commit/965a7eaac1c34812171ef29bb70bff668f905638))
+
 ## [1.1.2](https://github.com/NaxonM/morphe-jumpjump-patches/compare/v1.1.1...v1.1.2) (2026-12-23)
 
 ### 🐛 Bug Fixes

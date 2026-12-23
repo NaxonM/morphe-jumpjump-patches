@@ -1,0 +1,431 @@
+package app.jumpjump.extension;
+
+import android.app.Activity;
+import android.app.Dialog;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.util.Log;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import java.util.Locale;
+
+@SuppressWarnings("unused")
+public final class ModChangelogSplash {
+
+    private static final String PREFS_NAME = "morphe_mod_splash";
+    private static final String KEY_HIDE = "hide_splash_v365";
+    private static volatile boolean shownInProcess = false;
+
+    private ModChangelogSplash() {
+    }
+
+    public static void showIfNeeded(final Activity activity) {
+        if (activity == null || shownInProcess) {
+            return;
+        }
+        try {
+            final SharedPreferences prefs = activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+            if (prefs.getBoolean(KEY_HIDE, false)) {
+                return;
+            }
+            shownInProcess = true;
+            Window window = activity.getWindow();
+            if (window == null) {
+                return;
+            }
+            View decor = window.getDecorView();
+            if (decor == null) {
+                return;
+            }
+            decor.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        if (activity.isFinishing() || activity.isDestroyed()) {
+                            return;
+                        }
+                        showDialog(activity, prefs);
+                    } catch (Throwable t) {
+                        Log.e("JJ_SPLASH", "Failed to show changelog splash", t);
+                    }
+                }
+            }, 300L);
+        } catch (Throwable t) {
+            Log.e("JJ_SPLASH", "showIfNeeded error", t);
+        }
+    }
+
+    private static void showDialog(final Activity activity, final SharedPreferences prefs) {
+        String lang = Locale.getDefault().getLanguage();
+        if (lang == null) {
+            lang = "en";
+        }
+        lang = lang.toLowerCase(Locale.US);
+        boolean isRtl = "fa".equals(lang) || "ar".equals(lang);
+        LocalizedCopy copy = copyFor(lang);
+
+        final Dialog dialog = new Dialog(activity, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        dialog.setCancelable(true);
+
+        LinearLayout root = new LinearLayout(activity);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setFitsSystemWindows(true);
+        root.setGravity(Gravity.CENTER_HORIZONTAL);
+        if (isRtl) {
+            root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+            root.setTextDirection(View.TEXT_DIRECTION_RTL);
+        } else {
+            root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+            root.setTextDirection(View.TEXT_DIRECTION_LTR);
+        }
+        GradientDrawable bg = new GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{0xFF0A101E, 0xFF101B32, 0xFF0B1324}
+        );
+        root.setBackground(bg);
+        int padH = dp(activity, 20);
+        int padV = dp(activity, 24);
+        root.setPadding(padH, padV, padH, padV);
+
+        // Badge pill
+        TextView badge = new TextView(activity);
+        badge.setText("JumpJump VPN 3.6.5  •  MOD");
+        badge.setTextColor(0xFF93C5FD);
+        badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        badge.setTypeface(Typeface.DEFAULT_BOLD);
+        badge.setGravity(Gravity.CENTER);
+        badge.setPadding(dp(activity, 14), dp(activity, 6), dp(activity, 14), dp(activity, 6));
+        GradientDrawable badgeBg = new GradientDrawable();
+        badgeBg.setColor(0xFF142442);
+        badgeBg.setCornerRadius(dp(activity, 999));
+        badgeBg.setStroke(dp(activity, 1), 0xFF2563EB);
+        badge.setBackground(badgeBg);
+        LinearLayout.LayoutParams badgeLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        badgeLp.gravity = Gravity.CENTER_HORIZONTAL;
+        badgeLp.bottomMargin = dp(activity, 14);
+        root.addView(badge, badgeLp);
+
+        // Title
+        TextView title = new TextView(activity);
+        title.setText(copy.title);
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        titleLp.bottomMargin = dp(activity, 6);
+        root.addView(title, titleLp);
+
+        // Subtitle
+        TextView subtitle = new TextView(activity);
+        subtitle.setText(copy.subtitle);
+        subtitle.setTextColor(0xFF94A3B8);
+        subtitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        subtitle.setGravity(Gravity.CENTER);
+        subtitle.setLineSpacing(dp(activity, 2), 1.0f);
+        LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        subLp.bottomMargin = dp(activity, 16);
+        root.addView(subtitle, subLp);
+
+        // Scrollable comparison card
+        ScrollView scroll = new ScrollView(activity);
+        scroll.setVerticalScrollBarEnabled(false);
+        LinearLayout.LayoutParams scrollLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1.0f);
+        scrollLp.bottomMargin = dp(activity, 16);
+
+        LinearLayout list = new LinearLayout(activity);
+        list.setOrientation(LinearLayout.VERTICAL);
+
+        for (String[] row : copy.rows) {
+            list.addView(buildDiffCard(activity, row[0], row[1], row[2], isRtl));
+        }
+
+        scroll.addView(list);
+        root.addView(scroll, scrollLp);
+
+        // Don't show again checkbox
+        final CheckBox dontShow = new CheckBox(activity);
+        dontShow.setText(copy.dontShowAgain);
+        dontShow.setTextColor(0xFFCBD5E1);
+        dontShow.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        dontShow.setButtonTintList(ColorStateList.valueOf(0xFF3B82F6));
+        LinearLayout.LayoutParams cbLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        cbLp.bottomMargin = dp(activity, 12);
+        root.addView(dontShow, cbLp);
+
+        // Primary CTA button
+        Button cta = new Button(activity);
+        cta.setText(copy.continueLabel);
+        cta.setTextColor(Color.WHITE);
+        cta.setAllCaps(false);
+        cta.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        cta.setTypeface(Typeface.DEFAULT_BOLD);
+        GradientDrawable btnBg = new GradientDrawable();
+        btnBg.setColor(0xFF2563EB);
+        btnBg.setCornerRadius(dp(activity, 12));
+        cta.setBackground(btnBg);
+        LinearLayout.LayoutParams btnLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 48));
+        cta.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (dontShow.isChecked()) {
+                    prefs.edit().putBoolean(KEY_HIDE, true).apply();
+                }
+                dialog.dismiss();
+            }
+        });
+        root.addView(cta, btnLp);
+
+        dialog.setContentView(root);
+        dialog.show();
+        Log.i("JJ_SPLASH", "Displayed changelog splash for lang=" + lang);
+    }
+
+    private static View buildDiffCard(Context ctx, String heading, String origText, String modText, boolean isRtl) {
+        LinearLayout card = new LinearLayout(ctx);
+        card.setOrientation(LinearLayout.VERTICAL);
+        GradientDrawable cardBg = new GradientDrawable();
+        cardBg.setColor(0xFF142038);
+        cardBg.setCornerRadius(dp(ctx, 12));
+        cardBg.setStroke(dp(ctx, 1), 0xFF233554);
+        card.setBackground(cardBg);
+        card.setPadding(dp(ctx, 14), dp(ctx, 11), dp(ctx, 14), dp(ctx, 11));
+        LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        cardLp.bottomMargin = dp(ctx, 9);
+        card.setLayoutParams(cardLp);
+
+        int align = isRtl ? (Gravity.RIGHT | Gravity.CENTER_VERTICAL) : (Gravity.LEFT | Gravity.CENTER_VERTICAL);
+
+        TextView h = new TextView(ctx);
+        h.setText(heading);
+        h.setTextColor(0xFFF1F5F9);
+        h.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+        h.setTypeface(Typeface.DEFAULT_BOLD);
+        h.setGravity(align);
+        card.addView(h);
+
+        TextView orig = new TextView(ctx);
+        orig.setText("− " + origText);
+        orig.setTextColor(0xFFFCA5A5);
+        orig.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        orig.setGravity(align);
+        orig.setPadding(0, dp(ctx, 4), 0, dp(ctx, 2));
+        card.addView(orig);
+
+        TextView mod = new TextView(ctx);
+        mod.setText("+ " + modText);
+        mod.setTextColor(0xFF86EFAC);
+        mod.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        mod.setGravity(align);
+        card.addView(mod);
+
+        return card;
+    }
+
+    private static int dp(Context ctx, int value) {
+        return Math.round(TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, value, ctx.getResources().getDisplayMetrics()));
+    }
+
+    private static final class LocalizedCopy {
+        final String title;
+        final String subtitle;
+        final String dontShowAgain;
+        final String continueLabel;
+        final String[][] rows;
+
+        LocalizedCopy(String title, String subtitle, String dontShowAgain, String continueLabel, String[][] rows) {
+            this.title = title;
+            this.subtitle = subtitle;
+            this.dontShowAgain = dontShowAgain;
+            this.continueLabel = continueLabel;
+            this.rows = rows;
+        }
+    }
+
+    private static LocalizedCopy copyFor(String lang) {
+        if ("fa".equals(lang)) {
+            return new LocalizedCopy(
+                    "تفاوت نسخه‌ی مودشده و اصلی",
+                    "ورود و ثبت‌نام اکانت رایگان همچنان فعال است.",
+                    "دیگر این صفحه نمایش داده نشود",
+                    "ادامه و ورود به برنامه",
+                    new String[][]{
+                            {"تبلیغات، ردیابی و حجم برنامه",
+                                    "اصلی: نمایش تبلیغات، SDKهای ردیابی، لاگ‌های تله‌متری و گزارش خطا.",
+                                    "مودشده: حذف کامل تبلیغات، تله‌متری، کتابخانه‌های اضافی (~۱۶ مگابایت سبک‌تر)."},
+                            {"مدت زمان و محدودیت‌های داخلی",
+                                    "اصلی: قطع اتصال دوره‌ای، تایمرها و پیام‌های ارتقا/دعوت.",
+                                    "مودشده: بدون محدودیت تایمر اتصال، حذف بنرها و پاپ‌آپ‌های تبلیغاتی."},
+                            {"لیست سرورها",
+                                    "اصلی: نمایش ۵۲ سرور VIP غیرقابل انتخاب در کنار سرورهای رایگان.",
+                                    "مودشده: نمایش فقط ۱۳ گروه سرور رایگان بدون شلوغی سرورهای قفل‌شده."},
+                            {"حساب کاربری و ثبت‌نام",
+                                    "اصلی: بخش حساب برای ورود و ثبت‌نام.",
+                                    "مودشده: فعال و دست‌نخورده (مفید برای دریافت IPهای کلودفلر)."},
+                            {"کاشی سریع (Quick Settings)",
+                                    "اصلی: فاقد کاشی اتصال سریع.",
+                                    "مودشده: کاشی اختصاصی J با قابلیت اتصال/قطع بدون باز کردن اپ."},
+                            {"DNS و Split Tunneling",
+                                    "اصلی: تنظیمات پیش‌فرض و بدون استثناهای آماده.",
+                                    "مودشده: DNS ترکیبی AdGuard + Cloudflare و بای‌پس ۲۱ اپ ایرانی به‌صورت آماده."},
+                            {"رابط کاربری و شروع سریع",
+                                    "اصلی: صفحات خوش‌آمدگویی و منوهای اضافی.",
+                                    "مودشده: رد شدن خودکار از آنبوردینگ، رابط تمیز و نشان 3.6.5 MOD."}
+                    }
+            );
+        }
+        if ("ar".equals(lang)) {
+            return new LocalizedCopy(
+                    "الفرق بين النسخة المعدّلة والأصلية",
+                    "تسجيل الدخول وإنشاء الحساب المجاني ما زالا متاحين.",
+                    "عدم الإظهار مرة أخرى",
+                    "متابعة إلى التطبيق",
+                    new String[][]{
+                            {"الإعلانات والتتبع",
+                                    "الأصلية: إعلانات وخدمات تتبع وسجلات خلفية.",
+                                    "المعدّلة: إزالة الإعلانات والتتبع وتقليل الحجم (~16 ميجابايت)."},
+                            {"الحدود والوقت",
+                                    "الأصلية: مؤقتات قطع الاتصال ونوافذ الترقية.",
+                                    "المعدّلة: إزالة مؤقت الاتصال وإشعارات VIP والإعلانات."},
+                            {"قائمة الخوادم",
+                                    "الأصلية: عرض 52 خادم VIP مقفل بجانب المجانية.",
+                                    "المعدّلة: إظهار الخوادم المجانية المتاحة فقط (13 مجموعة)."},
+                            {"الحساب وتسجيل الدخول",
+                                    "الأصلية: قسم الحساب وتسجيل الدخول.",
+                                    "المعدّلة: يبقى مفعّلاً لتسجيل الدخول والحصول على عناوين Cloudflare."},
+                            {"الإعدادات السريعة وDNS",
+                                    "الأصلية: بدون لوحة سريعة أو DNS لحظر الإعلانات.",
+                                    "المعدّلة: زر إشعارات J للاتصال السريع وDNS AdGuard + Cloudflare."},
+                            {"الواجهة والبدء",
+                                    "الأصلية: شاشات ترحيب وعناصر زائدة.",
+                                    "المعدّلة: تخطي شاشات البدء وواجهة نظيفة وشارة 3.6.5 MOD."}
+                    }
+            );
+        }
+        if ("ru".equals(lang)) {
+            return new LocalizedCopy(
+                    "Отличия патч-версии от оригинала",
+                    "Вход и регистрация бесплатного аккаунта сохранены.",
+                    "Больше не показывать",
+                    "Продолжить",
+                    new String[][]{
+                            {"Реклама и телеметрия",
+                                    "Оригинал: рекламные SDK, аналитика и фоновые логи.",
+                                    "Мод: вырезаны реклама, трекинг и лишние библиотеки (~16 МБ легче)."},
+                            {"Лимиты и таймеры",
+                                    "Оригинал: ограничение сессии, баннеры и запросы VIP.",
+                                    "Мод: отключён таймер отключения и всплывающие баннеры."},
+                            {"Список серверов",
+                                    "Оригинал: 52 заблокированных VIP-сервера в списке.",
+                                    "Мод: показаны только 13 доступных бесплатных групп."},
+                            {"Аккаунт и вход",
+                                    "Оригинал: вход и регистрация.",
+                                    "Мод: полностью сохранены (доступны cdnPreferredIps.cf)."},
+                            {"Плитка, DNS и интерфейс",
+                                    "Оригинал: нет плитки QS, стандартный DNS, онбординг.",
+                                    "Мод: плитка J, AdGuard + Cloudflare DNS, пропуск онбординга и значок 3.6.5 MOD."}
+                    }
+            );
+        }
+        if ("tr".equals(lang)) {
+            return new LocalizedCopy(
+                    "Yamalı ve Orijinal Sürüm Farkları",
+                    "Ücretsiz hesap giriş ve kayıt özellikleri aktif bırakıldı.",
+                    "Bir daha gösterme",
+                    "Uygulamaya Devam Et",
+                    new String[][]{
+                            {"Reklam ve Telemetri",
+                                    "Orijinal: reklam SDK'ları, takip ve arka plan günlükleri.",
+                                    "Yamalı: reklamlar, telemetri ve gereksiz kütüphaneler kaldırıldı (~16 MB hafif)."},
+                            {"Süre ve Sınırlar",
+                                    "Orijinal: bağlantı zamanlayıcısı ve VIP bannerları.",
+                                    "Yamalı: zaman sınırı, reklam ve yükseltme uyarıları devre dışı."},
+                            {"Sunucu Listesi",
+                                    "Orijinal: 52 kilitli VIP sunucu listelenir.",
+                                    "Yamalı: yalnızca 13 ücretsiz sunucu grubu gösterilir."},
+                            {"Hesap ve Giriş",
+                                    "Orijinal: giriş ve kayıt bölümü.",
+                                    "Yamalı: açık ve kullanılabilir durumda."},
+                            {"Hızlı Ayar, DNS ve Arayüz",
+                                    "Orijinal: hızlı ayar kutucuğu yok, varsayılan DNS.",
+                                    "Yamalı: J hızlı ayar kutucuğu, AdGuard + Cloudflare DNS, temiz arayüz ve 3.6.5 MOD etiketi."}
+                    }
+            );
+        }
+        if ("zh".equals(lang)) {
+            return new LocalizedCopy(
+                    "修改版与原版对比",
+                    "已保留免费账号注册与登录功能。",
+                    "不再显示",
+                    "继续进入应用",
+                    new String[][]{
+                            {"广告与遥测",
+                                    "原版：包含广告 SDK、统计上报和日志记录。",
+                                    "修改版：移除广告、遥测与冗余组件（体积减少约 16 MB）。"},
+                            {"时长与提示",
+                                    "原版：存在连接超时、VIP 横幅与推广弹窗。",
+                                    "修改版：移除连接计时限制及广告/升级提示。"},
+                            {"服务器列表",
+                                    "原版：混合显示 52 个不可选 VIP 节点。",
+                                    "修改版：仅保留 13 个免费服务器分组，列表更清爽。"},
+                            {"账号登录与注册",
+                                    "原版：提供账号入口。",
+                                    "修改版：完整保留（登录后可获取 Cloudflare 优选 IP）。"},
+                            {"磁贴、DNS 与界面",
+                                    "原版：无快捷磁贴、默认 DNS、含引导页。",
+                                    "修改版：新增 J 快捷磁贴、AdGuard + Cloudflare DNS、跳过引导页并显示 3.6.5 MOD。"}
+                    }
+            );
+        }
+        return new LocalizedCopy(
+                "Patched vs. Original Changes",
+                "Free account login and registration remain enabled.",
+                "Don't show this again",
+                "Continue to App",
+                new String[][]{
+                        {"Ads, Telemetry & Size",
+                                "Original: ad SDKs, analytics, background logs & crash reporting.",
+                                "Patched: ads, telemetry & dead ad assets stripped (~16 MB smaller)."},
+                        {"Session Limits & Prompts",
+                                "Original: periodic disconnect timer, VIP banners & promo prompts.",
+                                "Patched: runtime timer disabled, VIP/invite/update prompts removed."},
+                        {"Server List",
+                                "Original: shows 52 locked VIP entries alongside free groups.",
+                                "Patched: hides locked VIP servers; keeps all 13 free groups."},
+                        {"Account & Login",
+                                "Original: sign-in and registration menu.",
+                                "Patched: kept enabled so you can register/sign in (enables cdnPreferredIps.cf)."},
+                        {"Quick Settings Tile",
+                                "Original: no Quick Settings tile.",
+                                "Patched: monochrome J tile with headless connect/disconnect support."},
+                        {"DNS & Split Tunneling",
+                                "Original: default DNS and empty bypass list.",
+                                "Patched: AdGuard + Cloudflare DNS and 21 preset Bypass VPN apps."},
+                        {"Onboarding & UI",
+                                "Original: onboarding screens and extra Settings menus.",
+                                "Patched: skips onboarding, trims clutter & shows 3.6.5 MOD badge."}
+                }
+        );
+    }
+}

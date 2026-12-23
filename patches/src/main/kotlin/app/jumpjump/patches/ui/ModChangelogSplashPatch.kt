@@ -1,0 +1,45 @@
+package app.jumpjump.patches.ui
+
+import app.jumpjump.patches.shared.Constants.COMPATIBILITY_JUMPJUMP
+import app.jumpjump.patches.shared.Constants.EXTENSION_PACKAGE
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
+import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+
+private const val MAIN_ACTIVITY = "Lapp/jumpjumpvpn/jumpjumpvpn/MainActivity;"
+private const val SPLASH_HELPER = "$EXTENSION_PACKAGE/ModChangelogSplash;"
+
+@Suppress("unused")
+val modChangelogSplashPatch = patch(
+    name = "Mod Changelog Splash",
+    description = "Shows a full-screen localized splash screen on launch comparing the patched build with the original JumpJump VPN 3.6.5 app.",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_JUMPJUMP)
+
+    extendWith("extensions/extension.mpe")
+
+    execute {
+        val maClass = mutableClassDefBy(MAIN_ACTIVITY)
+        val onCreate = maClass.methods.firstOrNull {
+            it.name == "onCreate" && it.parameterTypes == listOf("Landroid/os/Bundle;")
+        } ?: error("MainActivity.onCreate not found")
+
+        val impl = onCreate.implementation ?: error("MainActivity.onCreate has no implementation")
+        val insns = impl.instructions.toList()
+        val superIdx = insns.indexOfFirst {
+            val mr = (it as? ReferenceInstruction)?.reference as? MethodReference
+            it.opcode == Opcode.INVOKE_SUPER && mr?.name == "onCreate"
+        }
+        check(superIdx >= 0) { "super.onCreate not found in MainActivity.onCreate" }
+
+        // Insert right after super.onCreate so no early branch (e.g. if-eqz intent.getData()) skips it.
+        onCreate.addInstructions(
+            superIdx + 1,
+            "invoke-static {p0}, $SPLASH_HELPER->showIfNeeded(Landroid/app/Activity;)V"
+        )
+    }
+}

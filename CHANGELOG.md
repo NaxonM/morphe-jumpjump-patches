@@ -1,3 +1,9 @@
+## [1.1.1](https://github.com/NaxonM/morphe-jumpjump-patches/compare/v1.1.0...v1.1.1) (2026-12-23)
+
+### 🐛 Bug Fixes
+
+* update via Morphe Manager, sync BuildConfig version, make 3.6.5 MOD badge clickable ([a6386e2](https://github.com/NaxonM/morphe-jumpjump-patches/commit/a6386e28a18714865811ba0f034c404770a9070f))
+
 ## [1.1.0](https://github.com/NaxonM/morphe-jumpjump-patches/compare/v1.0.0...v1.1.0) (2026-12-23)
 
 ### ✨ New Features

@@ -14,7 +14,7 @@ Modular [Morphe](https://github.com/MorpheApp) patch bundle for **JumpJump VPN 3
 | **AdGuard + Cloudflare DNS** | `3.6.5` | Prepends AdGuard ad-blocking DNS (`94.140.14.14`) before Cloudflare (`1.1.1.1`) and sets the VPN session label to `JumpJump MOD`. |
 | **Quick Settings Tile** | `3.6.5` | Adds `app.jumpjump.extension.QuickTileService` (`JumpJump MOD`, monochrome `J` vector `res/drawable/ic_xvpn_tile.xml`) with `ConnectivityManager` `TRANSPORT_VPN` state detection and headless connect/disconnect even after `am force-stop`. |
 | **MOD Version Badge** | `3.6.5` | Appends ` MOD` to `PackageInfoPlugin`'s `versionName` (`3.6.5 MOD` in Home top-right, `V3.6.5 MOD` in Settings). |
-| **Mod Changelog Splash** | `3.6.5` | Shows a localized full-screen launch splash (`fa`/`ar` RTL, `ru`, `tr`, `zh`, `en`) summarizing patched vs. original changes with a "Don't show again" option. |
+| **Mod Changelog Splash** | `3.6.5` | Shows a localized full-screen launch splash (`fa`/`ar` RTL, `ru`, `tr`, `zh`, `en`) summarizing patched vs. original changes, with a GitHub repo button, "Don't show again" toggle, and dynamic launcher shortcuts (`Mod Info` / `Patch Repo`) to reopen anytime. |
 | **Hide VIP Servers** | `3.6.5` | Filters unavailable VIP locations (`memberLevel > 0`) out of `response.bodyContent` server catalog JSON (`ResponseRewriter`), leaving only free nodes across each country. |
 | **Clean Home & Settings UI** | `3.6.5` (`libapp.so`) | Hides Home top-bar Mail button, Settings `SECURITY` section, and trims `APP` to `Languages` + `Versions`. Keeps `ACCOUNT` visible for free sign-in. |
 | **Hide Account Section** *(optional, default off)* | `3.6.5` (`libapp.so`) | Hides the Settings `ACCOUNT` section. Keep disabled if you want to sign in to a free account (which populates `cdnPreferredIps.cf`). |
@@ -45,4 +45,4 @@ java -jar morphe-desktop-2.8.0-all.jar patch `
 ## Notes
 
 - **Native offset lock**: `Core Cert Spoof & Unlimited Timer` (`libgojni.so`) and `Clean Home & Settings UI` (`libapp.so`) verify exact original bytes before patching and are locked to JumpJump VPN `3.6.5` (`arm64-v8a`).
-- **Publishing to Morphe Manager**: Push this repo to GitHub, update `about.source` in `patches/build.gradle.kts`, and release `patches-1.0.0.mpp` alongside `patches-list.json` and `patches-bundle.json` (`.github/workflows/release.yml` is already included from the template).
+- **Publishing to Morphe Manager**: Releases live at [NaxonM/morphe-jumpjump-patches](https://github.com/NaxonM/morphe-jumpjump-patches). Attach `patches-1.0.0.mpp` alongside `patches-list.json` and `patches-bundle.json` (`.github/workflows/release.yml` is already included from the template).

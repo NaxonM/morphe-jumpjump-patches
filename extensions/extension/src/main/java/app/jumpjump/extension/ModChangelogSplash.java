@@ -3,11 +3,17 @@ package app.jumpjump.extension;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.ShortcutInfo;
+import android.content.pm.ShortcutManager;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.Icon;
+import android.net.Uri;
+import android.os.Build;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -20,11 +26,14 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import java.util.Arrays;
 import java.util.Locale;
 
 @SuppressWarnings("unused")
 public final class ModChangelogSplash {
 
+    public static final String REPO_URL = "https://github.com/NaxonM/morphe-jumpjump-patches";
+    public static final String ACTION_SHOW_MOD_INFO = "app.jumpjump.action.SHOW_MOD_INFO";
     private static final String PREFS_NAME = "morphe_mod_splash";
     private static final String KEY_HIDE = "hide_splash_v365";
     private static volatile boolean shownInProcess = false;
@@ -33,47 +42,123 @@ public final class ModChangelogSplash {
     }
 
     public static void showIfNeeded(final Activity activity) {
-        if (activity == null || shownInProcess) {
+        if (activity == null) {
             return;
         }
         try {
+            registerShortcuts(activity);
+            if (isShowInfoIntent(activity.getIntent())) {
+                shownInProcess = true;
+                postDialog(activity, true);
+                return;
+            }
+            if (shownInProcess) {
+                return;
+            }
             final SharedPreferences prefs = activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
             if (prefs.getBoolean(KEY_HIDE, false)) {
                 return;
             }
             shownInProcess = true;
-            Window window = activity.getWindow();
-            if (window == null) {
-                return;
-            }
-            View decor = window.getDecorView();
-            if (decor == null) {
-                return;
-            }
-            decor.postDelayed(new Runnable() {
-                @Override
-                public void run() {
-                    try {
-                        if (activity.isFinishing() || activity.isDestroyed()) {
-                            return;
-                        }
-                        showDialog(activity, prefs);
-                    } catch (Throwable t) {
-                        Log.e("JJ_SPLASH", "Failed to show changelog splash", t);
-                    }
-                }
-            }, 300L);
+            postDialog(activity, false);
         } catch (Throwable t) {
             Log.e("JJ_SPLASH", "showIfNeeded error", t);
         }
     }
 
-    private static void showDialog(final Activity activity, final SharedPreferences prefs) {
-        String lang = Locale.getDefault().getLanguage();
-        if (lang == null) {
-            lang = "en";
+    public static void handleNewIntent(final Activity activity, final Intent intent) {
+        if (activity == null || !isShowInfoIntent(intent)) {
+            return;
         }
-        lang = lang.toLowerCase(Locale.US);
+        try {
+            shownInProcess = true;
+            postDialog(activity, true);
+        } catch (Throwable t) {
+            Log.e("JJ_SPLASH", "handleNewIntent error", t);
+        }
+    }
+
+    private static boolean isShowInfoIntent(Intent intent) {
+        return intent != null && ACTION_SHOW_MOD_INFO.equals(intent.getAction());
+    }
+
+    private static void postDialog(final Activity activity, final boolean forced) {
+        final SharedPreferences prefs = activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        Window window = activity.getWindow();
+        if (window == null) {
+            return;
+        }
+        View decor = window.getDecorView();
+        if (decor == null) {
+            return;
+        }
+        decor.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    if (activity.isFinishing() || activity.isDestroyed()) {
+                        return;
+                    }
+                    showDialog(activity, prefs, forced);
+                } catch (Throwable t) {
+                    Log.e("JJ_SPLASH", "Failed to show changelog splash", t);
+                }
+            }
+        }, forced ? 100L : 300L);
+    }
+
+    private static void registerShortcuts(Activity activity) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1) {
+            return;
+        }
+        try {
+            ShortcutManager sm = activity.getSystemService(ShortcutManager.class);
+            if (sm == null) {
+                return;
+            }
+            String lang = currentLang();
+            boolean isFa = "fa".equals(lang);
+            boolean isAr = "ar".equals(lang);
+
+            Intent infoIntent = new Intent(activity, activity.getClass());
+            infoIntent.setAction(ACTION_SHOW_MOD_INFO);
+            infoIntent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            ShortcutInfo infoShortcut = new ShortcutInfo.Builder(activity, "mod_info")
+                    .setShortLabel(isFa ? "تغییرات مود" : (isAr ? "معلومات المعدّل" : "Mod Info"))
+                    .setLongLabel(isFa ? "نمایش تغییرات نسخه‌ی مودشده" : (isAr ? "عرض الفروقات مع الأصلية" : "Show Mod Changelog"))
+                    .setIcon(Icon.createWithResource(activity, android.R.drawable.ic_menu_info_details))
+                    .setIntent(infoIntent)
+                    .build();
+
+            Intent repoIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(REPO_URL));
+            ShortcutInfo repoShortcut = new ShortcutInfo.Builder(activity, "patch_repo")
+                    .setShortLabel(isFa ? "ریپوی پچ" : (isAr ? "مستودع الباتش" : "Patch Repo"))
+                    .setLongLabel(isFa ? "باز کردن ریپوی پچ در گیت‌هاب" : (isAr ? "فتح مستودع الباتش" : "Open Patch Repository"))
+                    .setIcon(Icon.createWithResource(activity, android.R.drawable.ic_menu_compass))
+                    .setIntent(repoIntent)
+                    .build();
+
+            sm.setDynamicShortcuts(Arrays.asList(infoShortcut, repoShortcut));
+        } catch (Throwable t) {
+            Log.e("JJ_SPLASH", "registerShortcuts error", t);
+        }
+    }
+
+    private static String currentLang() {
+        String lang = Locale.getDefault().getLanguage();
+        return lang == null ? "en" : lang.toLowerCase(Locale.US);
+    }
+
+    private static int sysDimen(Context ctx, String name, int fallbackDp) {
+        int id = ctx.getResources().getIdentifier(name, "dimen", "android");
+        if (id > 0) {
+            return ctx.getResources().getDimensionPixelSize(id);
+        }
+        return dp(ctx, fallbackDp);
+    }
+
+    private static void showDialog(final Activity activity, final SharedPreferences prefs, boolean forced) {
+        String lang = currentLang();
         boolean isRtl = "fa".equals(lang) || "ar".equals(lang);
         LocalizedCopy copy = copyFor(lang);
 
@@ -82,7 +167,6 @@ public final class ModChangelogSplash {
 
         LinearLayout root = new LinearLayout(activity);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setFitsSystemWindows(true);
         root.setGravity(Gravity.CENTER_HORIZONTAL);
         if (isRtl) {
             root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
@@ -97,8 +181,9 @@ public final class ModChangelogSplash {
         );
         root.setBackground(bg);
         int padH = dp(activity, 20);
-        int padV = dp(activity, 24);
-        root.setPadding(padH, padV, padH, padV);
+        int padTop = Math.max(sysDimen(activity, "status_bar_height", 28) + dp(activity, 16), dp(activity, 40));
+        int padBottom = Math.max(sysDimen(activity, "navigation_bar_height", 20) + dp(activity, 14), dp(activity, 28));
+        root.setPadding(padH, padTop, padH, padBottom);
 
         // Badge pill
         TextView badge = new TextView(activity);
@@ -160,9 +245,10 @@ public final class ModChangelogSplash {
         scroll.addView(list);
         root.addView(scroll, scrollLp);
 
-        // Don't show again checkbox
+        // Don't show again checkbox (pre-checked if already suppressed and opened via shortcut)
         final CheckBox dontShow = new CheckBox(activity);
         dontShow.setText(copy.dontShowAgain);
+        dontShow.setChecked(prefs.getBoolean(KEY_HIDE, false));
         dontShow.setTextColor(0xFFCBD5E1);
         dontShow.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         dontShow.setButtonTintList(ColorStateList.valueOf(0xFF3B82F6));
@@ -171,33 +257,62 @@ public final class ModChangelogSplash {
         cbLp.bottomMargin = dp(activity, 12);
         root.addView(dontShow, cbLp);
 
-        // Primary CTA button
+        // Action row: Patch Repo + Continue
+        LinearLayout actions = new LinearLayout(activity);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams actionsLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 48));
+
+        Button repoBtn = new Button(activity);
+        repoBtn.setText(copy.repoLabel);
+        repoBtn.setTextColor(0xFFBFDBFE);
+        repoBtn.setAllCaps(false);
+        repoBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+        repoBtn.setTypeface(Typeface.DEFAULT_BOLD);
+        GradientDrawable repoBg = new GradientDrawable();
+        repoBg.setColor(0xFF142038);
+        repoBg.setCornerRadius(dp(activity, 12));
+        repoBg.setStroke(dp(activity, 1), 0xFF3B82F6);
+        repoBtn.setBackground(repoBg);
+        repoBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                try {
+                    activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(REPO_URL)));
+                } catch (Throwable t) {
+                    Log.e("JJ_SPLASH", "Failed to open repo URL", t);
+                }
+            }
+        });
+        LinearLayout.LayoutParams repoLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0.85f);
+        repoLp.setMarginEnd(dp(activity, 10));
+        actions.addView(repoBtn, repoLp);
+
         Button cta = new Button(activity);
         cta.setText(copy.continueLabel);
         cta.setTextColor(Color.WHITE);
         cta.setAllCaps(false);
-        cta.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        cta.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
         cta.setTypeface(Typeface.DEFAULT_BOLD);
         GradientDrawable btnBg = new GradientDrawable();
         btnBg.setColor(0xFF2563EB);
         btnBg.setCornerRadius(dp(activity, 12));
         cta.setBackground(btnBg);
-        LinearLayout.LayoutParams btnLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 48));
         cta.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if (dontShow.isChecked()) {
-                    prefs.edit().putBoolean(KEY_HIDE, true).apply();
-                }
+                prefs.edit().putBoolean(KEY_HIDE, dontShow.isChecked()).apply();
                 dialog.dismiss();
             }
         });
-        root.addView(cta, btnLp);
+        LinearLayout.LayoutParams btnLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1.15f);
+        actions.addView(cta, btnLp);
+
+        root.addView(actions, actionsLp);
 
         dialog.setContentView(root);
         dialog.show();
-        Log.i("JJ_SPLASH", "Displayed changelog splash for lang=" + lang);
+        Log.i("JJ_SPLASH", "Displayed changelog splash for lang=" + lang + " forced=" + forced);
     }
 
     private static View buildDiffCard(Context ctx, String heading, String origText, String modText, boolean isRtl) {
@@ -251,13 +366,15 @@ public final class ModChangelogSplash {
         final String title;
         final String subtitle;
         final String dontShowAgain;
+        final String repoLabel;
         final String continueLabel;
         final String[][] rows;
 
-        LocalizedCopy(String title, String subtitle, String dontShowAgain, String continueLabel, String[][] rows) {
+        LocalizedCopy(String title, String subtitle, String dontShowAgain, String repoLabel, String continueLabel, String[][] rows) {
             this.title = title;
             this.subtitle = subtitle;
             this.dontShowAgain = dontShowAgain;
+            this.repoLabel = repoLabel;
             this.continueLabel = continueLabel;
             this.rows = rows;
         }
@@ -268,8 +385,9 @@ public final class ModChangelogSplash {
             return new LocalizedCopy(
                     "تفاوت نسخه‌ی مودشده و اصلی",
                     "ورود و ثبت‌نام اکانت رایگان همچنان فعال است.",
-                    "دیگر این صفحه نمایش داده نشود",
-                    "ادامه و ورود به برنامه",
+                    "دیگر نمایش داده نشود (از شورتکات آیکون قابل باز کردن است)",
+                    "ریپوی پچ",
+                    "ادامه",
                     new String[][]{
                             {"تبلیغات، ردیابی و حجم برنامه",
                                     "اصلی: نمایش تبلیغات، SDKهای ردیابی، لاگ‌های تله‌متری و گزارش خطا.",
@@ -299,8 +417,9 @@ public final class ModChangelogSplash {
             return new LocalizedCopy(
                     "الفرق بين النسخة المعدّلة والأصلية",
                     "تسجيل الدخول وإنشاء الحساب المجاني ما زالا متاحين.",
-                    "عدم الإظهار مرة أخرى",
-                    "متابعة إلى التطبيق",
+                    "عدم الإظهار مرة أخرى (متاح من اختصار الأيقونة)",
+                    "المستودع",
+                    "متابعة",
                     new String[][]{
                             {"الإعلانات والتتبع",
                                     "الأصلية: إعلانات وخدمات تتبع وسجلات خلفية.",
@@ -327,7 +446,8 @@ public final class ModChangelogSplash {
             return new LocalizedCopy(
                     "Отличия патч-версии от оригинала",
                     "Вход и регистрация бесплатного аккаунта сохранены.",
-                    "Больше не показывать",
+                    "Больше не показывать (доступно в ярлыке)",
+                    "Репозиторий",
                     "Продолжить",
                     new String[][]{
                             {"Реклама и телеметрия",
@@ -352,8 +472,9 @@ public final class ModChangelogSplash {
             return new LocalizedCopy(
                     "Yamalı ve Orijinal Sürüm Farkları",
                     "Ücretsiz hesap giriş ve kayıt özellikleri aktif bırakıldı.",
-                    "Bir daha gösterme",
-                    "Uygulamaya Devam Et",
+                    "Bir daha gösterme (simgeden açılabilir)",
+                    "Repo",
+                    "Devam Et",
                     new String[][]{
                             {"Reklam ve Telemetri",
                                     "Orijinal: reklam SDK'ları, takip ve arka plan günlükleri.",
@@ -377,8 +498,9 @@ public final class ModChangelogSplash {
             return new LocalizedCopy(
                     "修改版与原版对比",
                     "已保留免费账号注册与登录功能。",
-                    "不再显示",
-                    "继续进入应用",
+                    "不再显示（可从应用图标快捷方式打开）",
+                    "仓库",
+                    "继续",
                     new String[][]{
                             {"广告与遥测",
                                     "原版：包含广告 SDK、统计上报和日志记录。",
@@ -401,8 +523,9 @@ public final class ModChangelogSplash {
         return new LocalizedCopy(
                 "Patched vs. Original Changes",
                 "Free account login and registration remain enabled.",
-                "Don't show this again",
-                "Continue to App",
+                "Don't show again (reopen from app icon shortcut)",
+                "Patch Repo",
+                "Continue",
                 new String[][]{
                         {"Ads, Telemetry & Size",
                                 "Original: ad SDKs, analytics, background logs & crash reporting.",

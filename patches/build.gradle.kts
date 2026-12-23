@@ -16,10 +16,10 @@ patches {
     about {
         name = "JumpJump VPN Patches"
         description = "Privacy, ad-removal, unlimited session, custom DNS, Quick Settings tile, and UI cleanup patches for JumpJump VPN."
-        source = "https://github.com/local/morphe-jumpjump-patches"
-        author = "JumpJump Mod"
-        contact = "na"
-        website = "na"
+        source = "https://github.com/NaxonM/morphe-jumpjump-patches"
+        author = "NaxonM"
+        contact = "https://github.com/NaxonM/morphe-jumpjump-patches/issues"
+        website = "https://github.com/NaxonM/morphe-jumpjump-patches"
         license = "GPLv3"
     }
 }

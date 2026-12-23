@@ -41,5 +41,16 @@ val modChangelogSplashPatch = patch(
             superIdx + 1,
             "invoke-static {p0}, $SPLASH_HELPER->showIfNeeded(Landroid/app/Activity;)V"
         )
+
+        // Handle "Mod Info" dynamic shortcut when MainActivity is already running.
+        val onNewIntent = maClass.methods.firstOrNull {
+            it.name == "onNewIntent" && it.parameterTypes == listOf("Landroid/content/Intent;")
+        }
+        if (onNewIntent != null) {
+            onNewIntent.addInstructions(
+                0,
+                "invoke-static {p0, p1}, $SPLASH_HELPER->handleNewIntent(Landroid/app/Activity;Landroid/content/Intent;)V"
+            )
+        }
     }
 }

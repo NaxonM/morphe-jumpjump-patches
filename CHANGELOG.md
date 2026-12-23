@@ -1,3 +1,9 @@
+## [1.1.2](https://github.com/NaxonM/morphe-jumpjump-patches/compare/v1.1.1...v1.1.2) (2026-12-23)
+
+### 🐛 Bug Fixes
+
+* respect Android 13+ per-app LocaleManager in splash and update checker ([a55c145](https://github.com/NaxonM/morphe-jumpjump-patches/commit/a55c1459a4616c67a69ac21c28578310ce91c58b))
+
 ## [1.1.1](https://github.com/NaxonM/morphe-jumpjump-patches/compare/v1.1.0...v1.1.1) (2026-12-23)
 
 ### 🐛 Bug Fixes

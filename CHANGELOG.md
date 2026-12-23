@@ -1,0 +1,12 @@
+## 1.0.0 (2026-12-23)
+
+### ✨ New Features
+
+* add App Shortcuts, GitHub Repo button, and edge-to-edge splash insets ([8d37dc1](https://github.com/NaxonM/morphe-jumpjump-patches/commit/8d37dc1dd61d587487cdf5eea3e89a8141e60a92))
+* add Hide VIP Servers patch and real QuickTileService state sync ([d0ebd94](https://github.com/NaxonM/morphe-jumpjump-patches/commit/d0ebd9465d23736d8d68fe0cb8e2c1ab187b28cf))
+* add localized Mod Changelog Splash patch and keep account login enabled ([8d9fae4](https://github.com/NaxonM/morphe-jumpjump-patches/commit/8d9fae425d6119ef289d1ba9af853d8fdf271b1c))
+* port JumpJump VPN 3.6.5 patches to Morphe ([89fc0f9](https://github.com/NaxonM/morphe-jumpjump-patches/commit/89fc0f97fa426ef3b517557b726faab751d6ad70))
+
+### 🐛 Bug Fixes
+
+* set splitMode=2 for Bypass VPN and split Hide Account Section patch ([7c81aa1](https://github.com/NaxonM/morphe-jumpjump-patches/commit/7c81aa1780415dd53e1de01a5f0460d511902d80))

@@ -2,7 +2,7 @@
 
 Modular [Morphe](https://github.com/MorpheApp) patch bundle for **JumpJump VPN 3.6.5** (`app.jumpjumpvpn.jumpjumpvpn`, `arm64-v8a`), ported from the standalone `jjclean-365` patch stack.
 
-## Patches Included (9)
+## Patches Included (10)
 
 | Patch | Target | Description |
 |---|---|---|
@@ -14,6 +14,7 @@ Modular [Morphe](https://github.com/MorpheApp) patch bundle for **JumpJump VPN 3
 | **AdGuard + Cloudflare DNS** | `3.6.5` | Prepends AdGuard ad-blocking DNS (`94.140.14.14`) before Cloudflare (`1.1.1.1`) and sets the VPN session label to `JumpJump MOD`. |
 | **Quick Settings Tile** | `3.6.5` | Adds `app.jumpjump.extension.QuickTileService` (`JumpJump MOD`, monochrome `J` vector `res/drawable/ic_xvpn_tile.xml`) with `ConnectivityManager` `TRANSPORT_VPN` state detection and headless connect/disconnect even after `am force-stop`. |
 | **MOD Version Badge** | `3.6.5` | Appends ` MOD` to `PackageInfoPlugin`'s `versionName` (`3.6.5 MOD` in Home top-right, `V3.6.5 MOD` in Settings). |
+| **Hide VIP Servers** | `3.6.5` | Filters unavailable VIP locations (`memberLevel > 0`) out of `response.bodyContent` server catalog JSON (`ResponseRewriter`), leaving only free nodes across each country. |
 | **Clean Home & Settings UI** | `3.6.5` (`libapp.so`) | Hides Home top-bar Mail button, Settings `ACCOUNT` and `SECURITY` sections, and trims `APP` to `Languages` + `Versions`. |
 
 ## Build

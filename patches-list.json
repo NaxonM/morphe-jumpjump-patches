@@ -111,6 +111,33 @@
       "options": []
     },
     {
+      "name": "Hide VIP Servers",
+      "description": "Filters unavailable VIP locations (memberLevel > 0) out of the server picker so only free locations are displayed.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "app.jumpjumpvpn.jumpjumpvpn",
+          "name": "JumpJump VPN",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#2563EB",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "3.6.5",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "MOD Version Badge",
       "description": "Appends \" MOD\" to PackageInfoPlugin's versionName so the Home top-right badge and Settings show 3.6.5 MOD.",
       "default": true,

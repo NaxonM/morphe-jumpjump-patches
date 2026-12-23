@@ -57,6 +57,7 @@ public final class ModChangelogSplash {
             }
             final SharedPreferences prefs = activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
             if (prefs.getBoolean(KEY_HIDE, false)) {
+                PatchUpdateChecker.checkAndPromptOnLaunch(activity);
                 return;
             }
             shownInProcess = true;
@@ -220,13 +221,72 @@ public final class ModChangelogSplash {
         TextView subtitle = new TextView(activity);
         subtitle.setText(copy.subtitle);
         subtitle.setTextColor(0xFF94A3B8);
-        subtitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        subtitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
         subtitle.setGravity(Gravity.CENTER);
-        subtitle.setLineSpacing(dp(activity, 2), 1.0f);
         LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        subLp.bottomMargin = dp(activity, 16);
+        subLp.bottomMargin = dp(activity, 12);
         root.addView(subtitle, subLp);
+
+        // Update status pill (tappable to force refresh or open release page)
+        final TextView updatePill = new TextView(activity);
+        updatePill.setText(copy.checkingUpdate);
+        updatePill.setTextColor(0xFFCBD5E1);
+        updatePill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        updatePill.setGravity(Gravity.CENTER);
+        updatePill.setPadding(dp(activity, 12), dp(activity, 7), dp(activity, 12), dp(activity, 7));
+        final GradientDrawable pillBg = new GradientDrawable();
+        pillBg.setColor(0xFF142038);
+        pillBg.setCornerRadius(dp(activity, 10));
+        pillBg.setStroke(dp(activity, 1), 0xFF2B4166);
+        updatePill.setBackground(pillBg);
+        LinearLayout.LayoutParams pillLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        pillLp.bottomMargin = dp(activity, 14);
+        root.addView(updatePill, pillLp);
+
+        final LocalizedCopy finalCopy = copy;
+        final String[] updateUrlHolder = new String[]{REPO_URL + "/releases"};
+        final boolean[] hasUpdateHolder = new boolean[]{false};
+        final PatchUpdateChecker.Callback updateCb = new PatchUpdateChecker.Callback() {
+            @Override
+            public void onResult(boolean hasUpdate, String latestVersion, String releaseUrl, String statusKey) {
+                hasUpdateHolder[0] = hasUpdate;
+                updateUrlHolder[0] = (releaseUrl != null && !releaseUrl.isEmpty()) ? releaseUrl : (REPO_URL + "/releases");
+                if (hasUpdate) {
+                    updatePill.setText(finalCopy.updateAvailable.replace("{v}", latestVersion));
+                    updatePill.setTextColor(0xFFDCFCE7);
+                    pillBg.setColor(0xFF14532D);
+                    pillBg.setStroke(dp(activity, 1), 0xFF22C55E);
+                } else if ("up_to_date".equals(statusKey) || "no_release".equals(statusKey)) {
+                    updatePill.setText(finalCopy.upToDate);
+                    updatePill.setTextColor(0xFF93C5FD);
+                    pillBg.setColor(0xFF142038);
+                    pillBg.setStroke(dp(activity, 1), 0xFF2B4166);
+                } else {
+                    updatePill.setText(finalCopy.updateCheckFailed);
+                    updatePill.setTextColor(0xFF94A3B8);
+                    pillBg.setColor(0xFF142038);
+                    pillBg.setStroke(dp(activity, 1), 0xFF2B4166);
+                }
+            }
+        };
+        updatePill.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (hasUpdateHolder[0]) {
+                    try {
+                        activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(updateUrlHolder[0])));
+                    } catch (Throwable t) {
+                        Log.e("JJ_SPLASH", "Failed to open release URL", t);
+                    }
+                } else {
+                    updatePill.setText(finalCopy.checkingUpdate);
+                    PatchUpdateChecker.checkInBackground(activity, true, updateCb);
+                }
+            }
+        });
+        PatchUpdateChecker.checkInBackground(activity, forced, updateCb);
 
         // Scrollable comparison card
         ScrollView scroll = new ScrollView(activity);
@@ -365,14 +425,26 @@ public final class ModChangelogSplash {
     private static final class LocalizedCopy {
         final String title;
         final String subtitle;
+        final String checkingUpdate;
+        final String upToDate;
+        final String updateAvailable;
+        final String updateCheckFailed;
         final String dontShowAgain;
         final String repoLabel;
         final String continueLabel;
         final String[][] rows;
 
-        LocalizedCopy(String title, String subtitle, String dontShowAgain, String repoLabel, String continueLabel, String[][] rows) {
+        LocalizedCopy(
+                String title, String subtitle,
+                String checkingUpdate, String upToDate, String updateAvailable, String updateCheckFailed,
+                String dontShowAgain, String repoLabel, String continueLabel, String[][] rows
+        ) {
             this.title = title;
             this.subtitle = subtitle;
+            this.checkingUpdate = checkingUpdate;
+            this.upToDate = upToDate;
+            this.updateAvailable = updateAvailable;
+            this.updateCheckFailed = updateCheckFailed;
             this.dontShowAgain = dontShowAgain;
             this.repoLabel = repoLabel;
             this.continueLabel = continueLabel;
@@ -383,171 +455,171 @@ public final class ModChangelogSplash {
     private static LocalizedCopy copyFor(String lang) {
         if ("fa".equals(lang)) {
             return new LocalizedCopy(
-                    "تفاوت نسخه‌ی مودشده و اصلی",
-                    "ورود و ثبت‌نام اکانت رایگان همچنان فعال است.",
+                    "مهم‌ترین تغییرات نسخه پچ‌شده",
+                    "پچ v" + PatchUpdateChecker.PATCH_VERSION + "  •  JumpJump VPN 3.6.5",
+                    "در حال بررسی نسخه جدید...",
+                    "شما روی آخرین نسخه هستید (v" + PatchUpdateChecker.PATCH_VERSION + ") — برای بررسی مجدد بزنید",
+                    "نسخه جدید v{v} منتشر شد — برای دانلود بزنید",
+                    "بررسی آپدیت ناموفق بود — برای تلاش مجدد بزنید",
                     "دیگر نمایش داده نشود (از شورتکات آیکون قابل باز کردن است)",
                     "ریپوی پچ",
                     "ادامه",
                     new String[][]{
-                            {"تبلیغات، ردیابی و حجم برنامه",
-                                    "اصلی: نمایش تبلیغات، SDKهای ردیابی، لاگ‌های تله‌متری و گزارش خطا.",
-                                    "مودشده: حذف کامل تبلیغات، تله‌متری، کتابخانه‌های اضافی (~۱۶ مگابایت سبک‌تر)."},
-                            {"مدت زمان و محدودیت‌های داخلی",
-                                    "اصلی: قطع اتصال دوره‌ای، تایمرها و پیام‌های ارتقا/دعوت.",
-                                    "مودشده: بدون محدودیت تایمر اتصال، حذف بنرها و پاپ‌آپ‌های تبلیغاتی."},
-                            {"لیست سرورها",
-                                    "اصلی: نمایش ۵۲ سرور VIP غیرقابل انتخاب در کنار سرورهای رایگان.",
-                                    "مودشده: نمایش فقط ۱۳ گروه سرور رایگان بدون شلوغی سرورهای قفل‌شده."},
-                            {"حساب کاربری و ثبت‌نام",
-                                    "اصلی: بخش حساب برای ورود و ثبت‌نام.",
-                                    "مودشده: فعال و دست‌نخورده (مفید برای دریافت IPهای کلودفلر)."},
+                            {"حذف تبلیغات و تله‌متری",
+                                    "اصلی: تبلیغات، SDKهای ردیابی و لاگ‌های پس‌زمینه.",
+                                    "پچ‌شده: حذف کامل تبلیغات و ردیابی (~۱۶ مگابایت سبک‌تر)."},
+                            {"حذف محدودیت زمانی",
+                                    "اصلی: قطع اتصال دوره‌ای و بنرهای VIP.",
+                                    "پچ‌شده: تایمر قطع اتصال و پاپ‌آپ‌های تبلیغاتی غیرفعال شد."},
+                            {"فقط سرورهای رایگان",
+                                    "اصلی: نمایش ۵۲ سرور VIP غیرقابل انتخاب.",
+                                    "پچ‌شده: مخفی‌سازی سرورهای قفل‌شده و نمایش فقط ۱۳ گروه رایگان."},
                             {"کاشی سریع (Quick Settings)",
                                     "اصلی: فاقد کاشی اتصال سریع.",
-                                    "مودشده: کاشی اختصاصی J با قابلیت اتصال/قطع بدون باز کردن اپ."},
-                            {"DNS و Split Tunneling",
-                                    "اصلی: تنظیمات پیش‌فرض و بدون استثناهای آماده.",
-                                    "مودشده: DNS ترکیبی AdGuard + Cloudflare و بای‌پس ۲۱ اپ ایرانی به‌صورت آماده."},
-                            {"رابط کاربری و شروع سریع",
-                                    "اصلی: صفحات خوش‌آمدگویی و منوهای اضافی.",
-                                    "مودشده: رد شدن خودکار از آنبوردینگ، رابط تمیز و نشان 3.6.5 MOD."}
+                                    "پچ‌شده: کاشی اختصاصی J با اتصال/قطع بدون باز کردن اپ."},
+                            {"DNS و Split Tunneling آماده",
+                                    "اصلی: DNS پیش‌فرض و بدون لیست بای‌پس.",
+                                    "پچ‌شده: AdGuard + Cloudflare DNS و بای‌پس ۲۱ اپ ایرانی."}
                     }
             );
         }
         if ("ar".equals(lang)) {
             return new LocalizedCopy(
-                    "الفرق بين النسخة المعدّلة والأصلية",
-                    "تسجيل الدخول وإنشاء الحساب المجاني ما زالا متاحين.",
+                    "أهم تغييرات النسخة المعدّلة",
+                    "الباتش v" + PatchUpdateChecker.PATCH_VERSION + "  •  JumpJump VPN 3.6.5",
+                    "جاري التحقق من التحديثات...",
+                    "أنت على أحدث إصدار (v" + PatchUpdateChecker.PATCH_VERSION + ") — اضغط لإعادة التحقق",
+                    "يتوفر إصدار جديد v{v} — اضغط للتنزيل",
+                    "تعذر التحقق — اضغط للمحاولة مجدداً",
                     "عدم الإظهار مرة أخرى (متاح من اختصار الأيقونة)",
                     "المستودع",
                     "متابعة",
                     new String[][]{
-                            {"الإعلانات والتتبع",
+                            {"إزالة الإعلانات والتتبع",
                                     "الأصلية: إعلانات وخدمات تتبع وسجلات خلفية.",
-                                    "المعدّلة: إزالة الإعلانات والتتبع وتقليل الحجم (~16 ميجابايت)."},
-                            {"الحدود والوقت",
-                                    "الأصلية: مؤقتات قطع الاتصال ونوافذ الترقية.",
-                                    "المعدّلة: إزالة مؤقت الاتصال وإشعارات VIP والإعلانات."},
-                            {"قائمة الخوادم",
-                                    "الأصلية: عرض 52 خادم VIP مقفل بجانب المجانية.",
-                                    "المعدّلة: إظهار الخوادم المجانية المتاحة فقط (13 مجموعة)."},
-                            {"الحساب وتسجيل الدخول",
-                                    "الأصلية: قسم الحساب وتسجيل الدخول.",
-                                    "المعدّلة: يبقى مفعّلاً لتسجيل الدخول والحصول على عناوين Cloudflare."},
-                            {"الإعدادات السريعة وDNS",
-                                    "الأصلية: بدون لوحة سريعة أو DNS لحظر الإعلانات.",
-                                    "المعدّلة: زر إشعارات J للاتصال السريع وDNS AdGuard + Cloudflare."},
-                            {"الواجهة والبدء",
-                                    "الأصلية: شاشات ترحيب وعناصر زائدة.",
-                                    "المعدّلة: تخطي شاشات البدء وواجهة نظيفة وشارة 3.6.5 MOD."}
+                                    "المعدّلة: إزالة الإعلانات والتتبع (~16 ميجابايت أخف)."},
+                            {"إزالة حد الوقت",
+                                    "الأصلية: مؤقت فصل دوري وإعلانات VIP.",
+                                    "المعدّلة: تعطيل مؤقت الاتصال ونوافذ الترقية."},
+                            {"الخوادم المجانية فقط",
+                                    "الأصلية: عرض 52 خادم VIP مقفل.",
+                                    "المعدّلة: إخفاء الخوادم المقفلة وإبقاء 13 مجموعة مجانية."},
+                            {"لوحة الإعدادات السريعة",
+                                    "الأصلية: بدون زر اتصال سريع.",
+                                    "المعدّلة: زر J للاتصال والفصل دون فتح التطبيق."},
+                            {"DNS وتقسيم النفق",
+                                    "الأصلية: إعدادات افتراضية.",
+                                    "المعدّلة: AdGuard + Cloudflare DNS وقائمة استثناء جاهزة."}
                     }
             );
         }
         if ("ru".equals(lang)) {
             return new LocalizedCopy(
-                    "Отличия патч-версии от оригинала",
-                    "Вход и регистрация бесплатного аккаунта сохранены.",
+                    "Главные изменения патча",
+                    "Патч v" + PatchUpdateChecker.PATCH_VERSION + "  •  JumpJump VPN 3.6.5",
+                    "Проверка обновлений...",
+                    "Установлена актуальная версия (v" + PatchUpdateChecker.PATCH_VERSION + ")",
+                    "Доступно обновление v{v} — нажмите для загрузки",
+                    "Не удалось проверить — нажмите для повтора",
                     "Больше не показывать (доступно в ярлыке)",
                     "Репозиторий",
                     "Продолжить",
                     new String[][]{
-                            {"Реклама и телеметрия",
+                            {"Без рекламы и телеметрии",
                                     "Оригинал: рекламные SDK, аналитика и фоновые логи.",
-                                    "Мод: вырезаны реклама, трекинг и лишние библиотеки (~16 МБ легче)."},
-                            {"Лимиты и таймеры",
-                                    "Оригинал: ограничение сессии, баннеры и запросы VIP.",
-                                    "Мод: отключён таймер отключения и всплывающие баннеры."},
-                            {"Список серверов",
-                                    "Оригинал: 52 заблокированных VIP-сервера в списке.",
-                                    "Мод: показаны только 13 доступных бесплатных групп."},
-                            {"Аккаунт и вход",
-                                    "Оригинал: вход и регистрация.",
-                                    "Мод: полностью сохранены (доступны cdnPreferredIps.cf)."},
-                            {"Плитка, DNS и интерфейс",
-                                    "Оригинал: нет плитки QS, стандартный DNS, онбординг.",
-                                    "Мод: плитка J, AdGuard + Cloudflare DNS, пропуск онбординга и значок 3.6.5 MOD."}
+                                    "Патч: реклама и трекинг вырезаны (~16 МБ легче)."},
+                            {"Без таймера сессии",
+                                    "Оригинал: ограничение сессии и VIP-баннеры.",
+                                    "Патч: таймер отключения и промо-окна удалены."},
+                            {"Только бесплатные серверы",
+                                    "Оригинал: 52 заблокированных VIP-сервера.",
+                                    "Патч: скрыты; оставлены 13 бесплатных групп."},
+                            {"Плитка, DNS и сплит-туннель",
+                                    "Оригинал: нет плитки QS, обычный DNS.",
+                                    "Патч: плитка J, AdGuard + Cloudflare DNS и готовый обход."}
                     }
             );
         }
         if ("tr".equals(lang)) {
             return new LocalizedCopy(
-                    "Yamalı ve Orijinal Sürüm Farkları",
-                    "Ücretsiz hesap giriş ve kayıt özellikleri aktif bırakıldı.",
+                    "Öne Çıkan Yama Değişiklikleri",
+                    "Yama v" + PatchUpdateChecker.PATCH_VERSION + "  •  JumpJump VPN 3.6.5",
+                    "Güncellemeler kontrol ediliyor...",
+                    "Güncel sürüm kullanıyorsunuz (v" + PatchUpdateChecker.PATCH_VERSION + ")",
+                    "Yeni sürüm v{v} mevcut — indirmek için dokunun",
+                    "Kontrol edilemedi — tekrar denemek için dokunun",
                     "Bir daha gösterme (simgeden açılabilir)",
                     "Repo",
                     "Devam Et",
                     new String[][]{
-                            {"Reklam ve Telemetri",
+                            {"Reklam ve Telemetri Kaldırıldı",
                                     "Orijinal: reklam SDK'ları, takip ve arka plan günlükleri.",
-                                    "Yamalı: reklamlar, telemetri ve gereksiz kütüphaneler kaldırıldı (~16 MB hafif)."},
-                            {"Süre ve Sınırlar",
+                                    "Yamalı: reklam ve telemetri temizlendi (~16 MB hafif)."},
+                            {"Süre Sınırı Kaldırıldı",
                                     "Orijinal: bağlantı zamanlayıcısı ve VIP bannerları.",
-                                    "Yamalı: zaman sınırı, reklam ve yükseltme uyarıları devre dışı."},
-                            {"Sunucu Listesi",
+                                    "Yamalı: zaman sınırı ve tanıtım uyarıları devre dışı."},
+                            {"Sadece Ücretsiz Sunucular",
                                     "Orijinal: 52 kilitli VIP sunucu listelenir.",
-                                    "Yamalı: yalnızca 13 ücretsiz sunucu grubu gösterilir."},
-                            {"Hesap ve Giriş",
-                                    "Orijinal: giriş ve kayıt bölümü.",
-                                    "Yamalı: açık ve kullanılabilir durumda."},
-                            {"Hızlı Ayar, DNS ve Arayüz",
+                                    "Yamalı: kilitli sunucular gizlendi (13 ücretsiz grup)."},
+                            {"Hızlı Ayar, DNS ve Ayrılmış Tünel",
                                     "Orijinal: hızlı ayar kutucuğu yok, varsayılan DNS.",
-                                    "Yamalı: J hızlı ayar kutucuğu, AdGuard + Cloudflare DNS, temiz arayüz ve 3.6.5 MOD etiketi."}
+                                    "Yamalı: J kutucuğu, AdGuard + Cloudflare DNS ve hazır liste."}
                     }
             );
         }
         if ("zh".equals(lang)) {
             return new LocalizedCopy(
-                    "修改版与原版对比",
-                    "已保留免费账号注册与登录功能。",
+                    "主要修改内容",
+                    "补丁 v" + PatchUpdateChecker.PATCH_VERSION + "  •  JumpJump VPN 3.6.5",
+                    "正在检查更新...",
+                    "当前已是最新版本 (v" + PatchUpdateChecker.PATCH_VERSION + ")",
+                    "发现新版本 v{v} — 点击下载",
+                    "检查失败 — 点击重试",
                     "不再显示（可从应用图标快捷方式打开）",
                     "仓库",
                     "继续",
                     new String[][]{
-                            {"广告与遥测",
-                                    "原版：包含广告 SDK、统计上报和日志记录。",
-                                    "修改版：移除广告、遥测与冗余组件（体积减少约 16 MB）。"},
-                            {"时长与提示",
-                                    "原版：存在连接超时、VIP 横幅与推广弹窗。",
-                                    "修改版：移除连接计时限制及广告/升级提示。"},
-                            {"服务器列表",
+                            {"移除广告与遥测",
+                                    "原版：广告 SDK、统计上报和日志记录。",
+                                    "修改版：移除广告与遥测（体积减少约 16 MB）。"},
+                            {"解除时长限制",
+                                    "原版：连接定时断开与 VIP 横幅。",
+                                    "修改版：禁用计时限制与推广弹窗。"},
+                            {"仅显示免费服务器",
                                     "原版：混合显示 52 个不可选 VIP 节点。",
-                                    "修改版：仅保留 13 个免费服务器分组，列表更清爽。"},
-                            {"账号登录与注册",
-                                    "原版：提供账号入口。",
-                                    "修改版：完整保留（登录后可获取 Cloudflare 优选 IP）。"},
-                            {"磁贴、DNS 与界面",
-                                    "原版：无快捷磁贴、默认 DNS、含引导页。",
-                                    "修改版：新增 J 快捷磁贴、AdGuard + Cloudflare DNS、跳过引导页并显示 3.6.5 MOD。"}
+                                    "修改版：隐藏锁定节点，仅保留 13 个免费分组。"},
+                            {"快捷磁贴、DNS 与分流",
+                                    "原版：无磁贴、默认 DNS。",
+                                    "修改版：新增 J 快捷磁贴、AdGuard + Cloudflare DNS 与预设绕过。"}
                     }
             );
         }
         return new LocalizedCopy(
-                "Patched vs. Original Changes",
-                "Free account login and registration remain enabled.",
+                "Key Changes in Patched Build",
+                "Patch v" + PatchUpdateChecker.PATCH_VERSION + "  •  JumpJump VPN 3.6.5",
+                "Checking for patch updates...",
+                "Up to date (v" + PatchUpdateChecker.PATCH_VERSION + ") — tap to recheck",
+                "Update available: v{v} — tap to download",
+                "Couldn't check for updates — tap to retry",
                 "Don't show again (reopen from app icon shortcut)",
                 "Patch Repo",
                 "Continue",
                 new String[][]{
-                        {"Ads, Telemetry & Size",
-                                "Original: ad SDKs, analytics, background logs & crash reporting.",
-                                "Patched: ads, telemetry & dead ad assets stripped (~16 MB smaller)."},
-                        {"Session Limits & Prompts",
-                                "Original: periodic disconnect timer, VIP banners & promo prompts.",
-                                "Patched: runtime timer disabled, VIP/invite/update prompts removed."},
-                        {"Server List",
-                                "Original: shows 52 locked VIP entries alongside free groups.",
-                                "Patched: hides locked VIP servers; keeps all 13 free groups."},
-                        {"Account & Login",
-                                "Original: sign-in and registration menu.",
-                                "Patched: kept enabled so you can register/sign in (enables cdnPreferredIps.cf)."},
+                        {"No Ads or Telemetry",
+                                "Original: ad SDKs, analytics & background logging.",
+                                "Patched: stripped cleanly (~16 MB smaller)."},
+                        {"No Session Timer or Prompts",
+                                "Original: periodic disconnect timer & VIP banners.",
+                                "Patched: runtime timer and promo prompts disabled."},
+                        {"Free Servers Only",
+                                "Original: 52 locked VIP entries clutter the list.",
+                                "Patched: hides locked VIP servers; keeps 13 free groups."},
                         {"Quick Settings Tile",
                                 "Original: no Quick Settings tile.",
-                                "Patched: monochrome J tile with headless connect/disconnect support."},
-                        {"DNS & Split Tunneling",
-                                "Original: default DNS and empty bypass list.",
-                                "Patched: AdGuard + Cloudflare DNS and 21 preset Bypass VPN apps."},
-                        {"Onboarding & UI",
-                                "Original: onboarding screens and extra Settings menus.",
-                                "Patched: skips onboarding, trims clutter & shows 3.6.5 MOD badge."}
+                                "Patched: J tile connects/disconnects without opening the app."},
+                        {"AdGuard DNS & Preset Bypass",
+                                "Original: default DNS and empty split-tunnel list.",
+                                "Patched: AdGuard + Cloudflare DNS & 21 preset Bypass VPN apps."}
                 }
         );
     }

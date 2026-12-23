@@ -3,5 +3,9 @@ extension {
 }
 
 android {
-    namespace = "app.template.extension"
+    namespace = "app.jumpjump.extension"
+    compileSdk = 34
+    defaultConfig {
+        minSdk = 24
+    }
 }

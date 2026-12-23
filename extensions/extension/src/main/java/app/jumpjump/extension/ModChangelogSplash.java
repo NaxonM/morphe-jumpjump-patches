@@ -41,6 +41,7 @@ public final class ModChangelogSplash {
     private static final String BADGE_TAG = "jj_mod_badge_overlay";
     private static volatile boolean shownInProcess = false;
     private static WeakReference<Dialog> activeDialogRef = null;
+    private static WeakReference<View> badgeDotRef = null;
 
     private ModChangelogSplash() {
     }
@@ -110,6 +111,7 @@ public final class ModChangelogSplash {
                     dotLp.topMargin = dp(activity, 6);
                     dotLp.leftMargin = dp(activity, 4);
                     hit.addView(updateDot, dotLp);
+                    badgeDotRef = new WeakReference<View>(updateDot);
 
                     hit.setOnClickListener(new View.OnClickListener() {
                         @Override
@@ -129,7 +131,7 @@ public final class ModChangelogSplash {
                     PatchUpdateChecker.checkInBackground(activity, false, new PatchUpdateChecker.Callback() {
                         @Override
                         public void onResult(boolean hasUpdate, String latestVersion, String releaseUrl, String statusKey) {
-                            updateDot.setVisibility(hasUpdate ? View.VISIBLE : View.GONE);
+                            setBadgeDotVisible(hasUpdate);
                         }
                     });
                     Log.i("JJ_SPLASH", "Attached clickable overlay over 3.6.5 MOD badge");
@@ -179,6 +181,16 @@ public final class ModChangelogSplash {
                 }
             }
         }, forced ? 100L : 300L);
+    }
+
+    private static void setBadgeDotVisible(boolean visible) {
+        if (badgeDotRef == null) {
+            return;
+        }
+        View dot = badgeDotRef.get();
+        if (dot != null) {
+            dot.setVisibility(visible ? View.VISIBLE : View.GONE);
+        }
     }
 
     private static void registerShortcuts(Activity activity) {
@@ -348,6 +360,7 @@ public final class ModChangelogSplash {
         final PatchUpdateChecker.Callback updateCb = new PatchUpdateChecker.Callback() {
             @Override
             public void onResult(boolean hasUpdate, String latestVersion, String releaseUrl, String statusKey) {
+                setBadgeDotVisible(hasUpdate);
                 hasUpdateHolder[0] = hasUpdate;
                 updateUrlHolder[0] = (releaseUrl != null && !releaseUrl.isEmpty()) ? releaseUrl : (REPO_URL + "/releases");
                 if (hasUpdate) {

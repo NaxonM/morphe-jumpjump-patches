@@ -1,3 +1,9 @@
+## [1.2.0](https://github.com/NaxonM/morphe-jumpjump-patches/compare/v1.1.3...v1.2.0) (2026-12-23)
+
+### ✨ New Features
+
+* add visible MOD info pill on top bar and 4-preset Mod Theme selector ([fa5be77](https://github.com/NaxonM/morphe-jumpjump-patches/commit/fa5be7721808325c41c94fa465e1af1c2db833a7))
+
 ## [1.1.3](https://github.com/NaxonM/morphe-jumpjump-patches/compare/v1.1.2...v1.1.3) (2026-12-23)
 
 ### 🐛 Bug Fixes

@@ -2,24 +2,39 @@ package app.jumpjump.extension;
 
 import android.app.Activity;
 import android.app.Dialog;
+import android.app.LocaleManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ShortcutInfo;
 import android.content.pm.ShortcutManager;
 import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.Icon;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.util.TypedValue;
+import android.view.ActionMode;
 import android.view.Gravity;
+import android.view.KeyEvent;
+import android.view.Menu;
+import android.view.MenuItem;
+import android.view.MotionEvent;
+import android.view.PixelCopy;
+import android.view.SearchEvent;
+import android.view.SurfaceView;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.view.WindowManager;
+import android.view.accessibility.AccessibilityEvent;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.FrameLayout;
@@ -38,83 +53,15 @@ public final class ModChangelogSplash {
     public static final String ACTION_SHOW_MOD_INFO = "app.jumpjump.action.SHOW_MOD_INFO";
     private static final String PREFS_NAME = "morphe_mod_splash";
     private static final String KEY_HIDE = "hide_splash_v365";
-    private static final String KEY_THEME = "mod_theme_idx";
     private static final String BADGE_TAG = "jj_mod_badge_overlay";
+
     private static volatile boolean shownInProcess = false;
     private static WeakReference<Dialog> activeDialogRef = null;
+    private static WeakReference<View> badgePillRef = null;
     private static WeakReference<View> badgeDotRef = null;
-    private static WeakReference<GradientDrawable> pillButtonBgRef = null;
-    private static WeakReference<TextView> pillButtonTextRef = null;
-
-    private static final class ThemePreset {
-        final String name;
-        final int bgTop;
-        final int bgMid;
-        final int bgBot;
-        final int cardBg;
-        final int cardStroke;
-        final int accent;
-        final int accentSoftBg;
-        final int accentText;
-
-        ThemePreset(String name, int bgTop, int bgMid, int bgBot, int cardBg, int cardStroke,
-                    int accent, int accentSoftBg, int accentText) {
-            this.name = name;
-            this.bgTop = bgTop;
-            this.bgMid = bgMid;
-            this.bgBot = bgBot;
-            this.cardBg = cardBg;
-            this.cardStroke = cardStroke;
-            this.accent = accent;
-            this.accentSoftBg = accentSoftBg;
-            this.accentText = accentText;
-        }
-    }
-
-    private static final ThemePreset[] THEMES = new ThemePreset[]{
-            new ThemePreset("Blue",    0xFF0A101E, 0xFF101B32, 0xFF0B1324, 0xFF142038, 0xFF233554, 0xFF2563EB, 0xFF142442, 0xFF93C5FD),
-            new ThemePreset("Emerald", 0xFF071612, 0xFF0C2720, 0xFF081A15, 0xFF102C25, 0xFF1D4B3F, 0xFF059669, 0xFF0F352A, 0xFF6EE7B7),
-            new ThemePreset("Violet",  0xFF110A21, 0xFF1D1236, 0xFF130B24, 0xFF21163C, 0xFF392766, 0xFF7C3AED, 0xFF28184B, 0xFFC4B5FD),
-            new ThemePreset("Crimson", 0xFF1A0A10, 0xFF2C111C, 0xFF1D0B12, 0xFF301520, 0xFF542537, 0xFFE11D48, 0xFF3B1523, 0xFFFDA4AF),
-    };
-
-    private static ThemePreset currentTheme(Context ctx) {
-        int idx = 0;
-        try {
-            SharedPreferences prefs = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-            idx = prefs.getInt(KEY_THEME, 0);
-        } catch (Throwable ignored) {
-        }
-        if (idx < 0 || idx >= THEMES.length) {
-            idx = 0;
-        }
-        return THEMES[idx];
-    }
-
-    private static int currentThemeIndex(Context ctx) {
-        try {
-            int idx = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getInt(KEY_THEME, 0);
-            return (idx >= 0 && idx < THEMES.length) ? idx : 0;
-        } catch (Throwable ignored) {
-            return 0;
-        }
-    }
-
-    private static void applyPillTheme(Context ctx, ThemePreset theme) {
-        if (pillButtonBgRef != null) {
-            GradientDrawable bg = pillButtonBgRef.get();
-            if (bg != null) {
-                bg.setColor(theme.accentSoftBg);
-                bg.setStroke(dp(ctx, 1), theme.accent);
-            }
-        }
-        if (pillButtonTextRef != null) {
-            TextView tv = pillButtonTextRef.get();
-            if (tv != null) {
-                tv.setTextColor(theme.accentText);
-            }
-        }
-    }
+    private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
+    private static Runnable pendingCheckRunnable = null;
+    private static Boolean lastOnHome = null;
 
     private ModChangelogSplash() {
     }
@@ -146,11 +93,28 @@ public final class ModChangelogSplash {
         }
     }
 
+    public static void handleNewIntent(final Activity activity, final Intent intent) {
+        if (activity == null || !isShowInfoIntent(intent)) {
+            return;
+        }
+        try {
+            shownInProcess = true;
+            postDialog(activity, true);
+        } catch (Throwable t) {
+            Log.e("JJ_SPLASH", "handleNewIntent error", t);
+        }
+    }
+
+    private static boolean isShowInfoIntent(Intent intent) {
+        return intent != null && ACTION_SHOW_MOD_INFO.equals(intent.getAction());
+    }
+
     private static void attachBadgeOverlay(final Activity activity) {
-        Window window = activity.getWindow();
+        final Window window = activity.getWindow();
         if (window == null) {
             return;
         }
+        installWindowObserver(activity, window);
         View decor = window.getDecorView();
         if (decor == null) {
             return;
@@ -166,7 +130,6 @@ public final class ModChangelogSplash {
                     if (content == null || content.findViewWithTag(BADGE_TAG) != null) {
                         return;
                     }
-                    ThemePreset theme = currentTheme(activity);
 
                     LinearLayout pill = new LinearLayout(activity);
                     pill.setTag(BADGE_TAG);
@@ -175,23 +138,21 @@ public final class ModChangelogSplash {
                     pill.setContentDescription("Mod Info & Updates");
                     pill.setClickable(true);
                     pill.setFocusable(true);
+                    pill.setVisibility(View.GONE);
                     pill.setPadding(dp(activity, 10), dp(activity, 4), dp(activity, 10), dp(activity, 4));
                     GradientDrawable pillBg = new GradientDrawable();
-                    pillBg.setColor(theme.accentSoftBg);
+                    pillBg.setColor(0xFF142442);
                     pillBg.setCornerRadius(dp(activity, 999));
-                    pillBg.setStroke(dp(activity, 1), theme.accent);
+                    pillBg.setStroke(dp(activity, 1), 0xFF2563EB);
                     pill.setBackground(pillBg);
-                    pillButtonBgRef = new WeakReference<GradientDrawable>(pillBg);
 
                     TextView label = new TextView(activity);
                     label.setText("\u24D8 MOD");
-                    label.setTextColor(theme.accentText);
+                    label.setTextColor(0xFF93C5FD);
                     label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
                     label.setTypeface(Typeface.DEFAULT_BOLD);
                     pill.addView(label);
-                    pillButtonTextRef = new WeakReference<TextView>(label);
 
-                    // Subtle indicator dot shown only when a newer patch release is detected.
                     final View updateDot = new View(activity);
                     GradientDrawable dotBg = new GradientDrawable();
                     dotBg.setShape(GradientDrawable.OVAL);
@@ -201,6 +162,8 @@ public final class ModChangelogSplash {
                     LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dp(activity, 6), dp(activity, 6));
                     dotLp.leftMargin = dp(activity, 5);
                     pill.addView(updateDot, dotLp);
+
+                    badgePillRef = new WeakReference<View>(pill);
                     badgeDotRef = new WeakReference<View>(updateDot);
 
                     pill.setOnClickListener(new View.OnClickListener() {
@@ -224,7 +187,11 @@ public final class ModChangelogSplash {
                             setBadgeDotVisible(hasUpdate);
                         }
                     });
-                    Log.i("JJ_SPLASH", "Attached visible MOD info pill on top bar");
+
+                    // Initial checks as Flutter renders the Home screen.
+                    scheduleHomeCheck(activity, 900L);
+                    scheduleHomeCheck(activity, 2200L);
+                    Log.i("JJ_SPLASH", "Attached Home-only MOD info pill");
                 } catch (Throwable t) {
                     Log.e("JJ_SPLASH", "attachBadgeOverlay error", t);
                 }
@@ -232,20 +199,224 @@ public final class ModChangelogSplash {
         });
     }
 
-    public static void handleNewIntent(final Activity activity, final Intent intent) {
-        if (activity == null || !isShowInfoIntent(intent)) {
+    private static void installWindowObserver(final Activity activity, final Window window) {
+        final Window.Callback orig = window.getCallback();
+        if (orig instanceof HomeCheckCallback) {
+            return;
+        }
+        window.setCallback(new HomeCheckCallback(orig, activity));
+    }
+
+    private static void scheduleHomeCheck(final Activity activity, long delayMs) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            // PixelCopy on Window requires API 26; fall back to visible on API 24-25.
+            setBadgePillVisible(true);
+            return;
+        }
+        if (pendingCheckRunnable != null) {
+            MAIN_HANDLER.removeCallbacks(pendingCheckRunnable);
+        }
+        pendingCheckRunnable = new Runnable() {
+            @Override
+            public void run() {
+                checkIfOnHomeScreen(activity);
+            }
+        };
+        MAIN_HANDLER.postDelayed(pendingCheckRunnable, delayMs);
+    }
+
+    private static void checkIfOnHomeScreen(final Activity activity) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
             return;
         }
         try {
-            shownInProcess = true;
-            postDialog(activity, true);
+            if (activity.isFinishing() || activity.isDestroyed()) {
+                return;
+            }
+            if (activeDialogRef != null) {
+                Dialog d = activeDialogRef.get();
+                if (d != null && d.isShowing()) {
+                    return;
+                }
+            }
+            Window window = activity.getWindow();
+            if (window == null) {
+                return;
+            }
+            View decor = window.getDecorView();
+            if (decor == null || decor.getWidth() <= 0 || decor.getHeight() <= 0) {
+                return;
+            }
+            SurfaceView sv = findSurfaceView(decor);
+            int w = (sv != null && sv.getWidth() > 0) ? sv.getWidth() : decor.getWidth();
+            int h = (sv != null && sv.getHeight() > 0) ? sv.getHeight() : decor.getHeight();
+            Rect src = new Rect(
+                    (int) (w * 0.20f),
+                    (int) (h * 0.12f),
+                    (int) (w * 0.80f),
+                    (int) (h * 0.29f)
+            );
+            final Bitmap bmp = Bitmap.createBitmap(96, 64, Bitmap.Config.ARGB_8888);
+            PixelCopy.OnPixelCopyFinishedListener listener = new PixelCopy.OnPixelCopyFinishedListener() {
+                @Override
+                public void onPixelCopyFinished(int copyResult) {
+                    try {
+                        if (copyResult != PixelCopy.SUCCESS) {
+                            return;
+                        }
+                        int upperDark = 0, upperTotal = 0;
+                        int logoBlue = 0, logoTotal = 0;
+                        int lowerDark = 0, lowerTotal = 0;
+                        int[] pixels = new int[96 * 64];
+                        bmp.getPixels(pixels, 0, 96, 0, 0, 96, 64);
+
+                        for (int y = 0; y < 64; y++) {
+                            int rowOff = y * 96;
+                            for (int x = 0; x < 96; x++) {
+                                int c = pixels[rowOff + x];
+                                int r = (c >> 16) & 0xFF;
+                                int g = (c >> 8) & 0xFF;
+                                int b = c & 0xFF;
+                                boolean isDark = r < 42 && g < 42 && b < 48;
+                                boolean isJumpBlue = b >= 165 && (b - r) >= 65 && g >= 90 && r <= 145;
+                                if (y < 14) {
+                                    upperTotal++;
+                                    if (isDark) upperDark++;
+                                } else if (y >= 18 && y < 46) {
+                                    logoTotal++;
+                                    if (isJumpBlue) logoBlue++;
+                                } else if (y >= 50) {
+                                    lowerTotal++;
+                                    if (isDark) lowerDark++;
+                                }
+                            }
+                        }
+
+                        float uRatio = upperTotal > 0 ? (float) upperDark / upperTotal : 0f;
+                        float lRatio = logoTotal > 0 ? (float) logoBlue / logoTotal : 0f;
+                        float dRatio = lowerTotal > 0 ? (float) lowerDark / lowerTotal : 0f;
+                        boolean onHome = uRatio >= 0.60f && lRatio >= 0.08f && lRatio <= 0.65f && dRatio >= 0.80f;
+
+                        if (lastOnHome == null || lastOnHome != onHome) {
+                            lastOnHome = onHome;
+                            Log.i("JJ_SPLASH", "Home check: onHome=" + onHome
+                                    + " upperDark=" + uRatio + " logoBlue=" + lRatio + " lowerDark=" + dRatio);
+                        }
+                        setBadgePillVisible(onHome);
+                    } finally {
+                        bmp.recycle();
+                    }
+                }
+            };
+            if (sv != null && sv.getHolder() != null && sv.getHolder().getSurface() != null
+                    && sv.getHolder().getSurface().isValid()) {
+                PixelCopy.request(sv, src, bmp, listener, MAIN_HANDLER);
+            } else {
+                PixelCopy.request(window, src, bmp, listener, MAIN_HANDLER);
+            }
         } catch (Throwable t) {
-            Log.e("JJ_SPLASH", "handleNewIntent error", t);
+            Log.e("JJ_SPLASH", "checkIfOnHomeScreen error", t);
         }
     }
 
-    private static boolean isShowInfoIntent(Intent intent) {
-        return intent != null && ACTION_SHOW_MOD_INFO.equals(intent.getAction());
+    private static SurfaceView findSurfaceView(View root) {
+        if (root instanceof SurfaceView) {
+            return (SurfaceView) root;
+        }
+        if (root instanceof ViewGroup) {
+            ViewGroup vg = (ViewGroup) root;
+            for (int i = 0; i < vg.getChildCount(); i++) {
+                SurfaceView found = findSurfaceView(vg.getChildAt(i));
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static void setBadgePillVisible(boolean visible) {
+        if (badgePillRef == null) {
+            return;
+        }
+        View pill = badgePillRef.get();
+        if (pill != null) {
+            pill.setVisibility(visible ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    private static void setBadgeDotVisible(boolean visible) {
+        if (badgeDotRef == null) {
+            return;
+        }
+        View dot = badgeDotRef.get();
+        if (dot != null) {
+            dot.setVisibility(visible ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    private static final class HomeCheckCallback implements Window.Callback {
+        private final Window.Callback wrapped;
+        private final WeakReference<Activity> activityRef;
+
+        HomeCheckCallback(Window.Callback wrapped, Activity activity) {
+            this.wrapped = wrapped;
+            this.activityRef = new WeakReference<Activity>(activity);
+        }
+
+        private void triggerCheck(long delayMs) {
+            Activity a = activityRef.get();
+            if (a != null) {
+                scheduleHomeCheck(a, delayMs);
+            }
+        }
+
+        @Override
+        public boolean dispatchKeyEvent(KeyEvent event) {
+            boolean res = wrapped != null && wrapped.dispatchKeyEvent(event);
+            if (event != null && event.getAction() == KeyEvent.ACTION_UP
+                    && event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
+                triggerCheck(350L);
+            }
+            return res;
+        }
+
+        @Override
+        public boolean dispatchTouchEvent(MotionEvent event) {
+            boolean res = wrapped != null && wrapped.dispatchTouchEvent(event);
+            if (event != null && event.getActionMasked() == MotionEvent.ACTION_UP) {
+                triggerCheck(320L);
+            }
+            return res;
+        }
+
+        @Override public boolean dispatchKeyShortcutEvent(KeyEvent event) { return wrapped != null && wrapped.dispatchKeyShortcutEvent(event); }
+        @Override public boolean dispatchTrackballEvent(MotionEvent event) { return wrapped != null && wrapped.dispatchTrackballEvent(event); }
+        @Override public boolean dispatchGenericMotionEvent(MotionEvent event) { return wrapped != null && wrapped.dispatchGenericMotionEvent(event); }
+        @Override public boolean dispatchPopulateAccessibilityEvent(AccessibilityEvent event) { return wrapped != null && wrapped.dispatchPopulateAccessibilityEvent(event); }
+        @Override public View onCreatePanelView(int featureId) { return wrapped != null ? wrapped.onCreatePanelView(featureId) : null; }
+        @Override public boolean onCreatePanelMenu(int featureId, Menu menu) { return wrapped != null && wrapped.onCreatePanelMenu(featureId, menu); }
+        @Override public boolean onPreparePanel(int featureId, View view, Menu menu) { return wrapped != null && wrapped.onPreparePanel(featureId, view, menu); }
+        @Override public boolean onMenuOpened(int featureId, Menu menu) { return wrapped != null && wrapped.onMenuOpened(featureId, menu); }
+        @Override public boolean onMenuItemSelected(int featureId, MenuItem item) { return wrapped != null && wrapped.onMenuItemSelected(featureId, item); }
+        @Override public void onWindowAttributesChanged(WindowManager.LayoutParams attrs) { if (wrapped != null) wrapped.onWindowAttributesChanged(attrs); }
+        @Override public void onContentChanged() { if (wrapped != null) wrapped.onContentChanged(); }
+        @Override
+        public void onWindowFocusChanged(boolean hasFocus) {
+            if (wrapped != null) wrapped.onWindowFocusChanged(hasFocus);
+            if (hasFocus) {
+                triggerCheck(300L);
+            }
+        }
+        @Override public void onAttachedToWindow() { if (wrapped != null) wrapped.onAttachedToWindow(); }
+        @Override public void onDetachedFromWindow() { if (wrapped != null) wrapped.onDetachedFromWindow(); }
+        @Override public void onPanelClosed(int featureId, Menu menu) { if (wrapped != null) wrapped.onPanelClosed(featureId, menu); }
+        @Override public boolean onSearchRequested() { return wrapped != null && wrapped.onSearchRequested(); }
+        @Override public boolean onSearchRequested(SearchEvent searchEvent) { return wrapped != null && wrapped.onSearchRequested(searchEvent); }
+        @Override public ActionMode onWindowStartingActionMode(ActionMode.Callback callback) { return wrapped != null ? wrapped.onWindowStartingActionMode(callback) : null; }
+        @Override public ActionMode onWindowStartingActionMode(ActionMode.Callback callback, int type) { return wrapped != null ? wrapped.onWindowStartingActionMode(callback, type) : null; }
+        @Override public void onActionModeStarted(ActionMode mode) { if (wrapped != null) wrapped.onActionModeStarted(mode); }
+        @Override public void onActionModeFinished(ActionMode mode) { if (wrapped != null) wrapped.onActionModeFinished(mode); }
     }
 
     private static void postDialog(final Activity activity, final boolean forced) {
@@ -271,16 +442,6 @@ public final class ModChangelogSplash {
                 }
             }
         }, forced ? 100L : 300L);
-    }
-
-    private static void setBadgeDotVisible(boolean visible) {
-        if (badgeDotRef == null) {
-            return;
-        }
-        View dot = badgeDotRef.get();
-        if (dot != null) {
-            dot.setVisibility(visible ? View.VISIBLE : View.GONE);
-        }
     }
 
     private static void registerShortcuts(Activity activity) {
@@ -323,7 +484,7 @@ public final class ModChangelogSplash {
     private static String currentLang(Context ctx) {
         try {
             if (ctx != null && Build.VERSION.SDK_INT >= 33) {
-                android.app.LocaleManager lm = ctx.getSystemService(android.app.LocaleManager.class);
+                LocaleManager lm = ctx.getSystemService(LocaleManager.class);
                 if (lm != null && !lm.getApplicationLocales().isEmpty()) {
                     Locale loc = lm.getApplicationLocales().get(0);
                     if (loc != null && loc.getLanguage() != null) {
@@ -361,8 +522,6 @@ public final class ModChangelogSplash {
         String lang = currentLang(activity);
         boolean isRtl = "fa".equals(lang) || "ar".equals(lang);
         LocalizedCopy copy = copyFor(lang);
-        final ThemePreset theme = currentTheme(activity);
-        final int selectedThemeIdx = currentThemeIndex(activity);
 
         final Dialog dialog = new Dialog(activity, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
         dialog.setCancelable(true);
@@ -379,7 +538,7 @@ public final class ModChangelogSplash {
         }
         GradientDrawable bg = new GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{theme.bgTop, theme.bgMid, theme.bgBot}
+                new int[]{0xFF0A101E, 0xFF101B32, 0xFF0B1324}
         );
         root.setBackground(bg);
         int padH = dp(activity, 20);
@@ -390,15 +549,15 @@ public final class ModChangelogSplash {
         // Badge pill
         TextView badge = new TextView(activity);
         badge.setText("JumpJump VPN 3.6.5  •  MOD");
-        badge.setTextColor(theme.accentText);
+        badge.setTextColor(0xFF93C5FD);
         badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         badge.setTypeface(Typeface.DEFAULT_BOLD);
         badge.setGravity(Gravity.CENTER);
         badge.setPadding(dp(activity, 14), dp(activity, 6), dp(activity, 14), dp(activity, 6));
         GradientDrawable badgeBg = new GradientDrawable();
-        badgeBg.setColor(theme.accentSoftBg);
+        badgeBg.setColor(0xFF142442);
         badgeBg.setCornerRadius(dp(activity, 999));
-        badgeBg.setStroke(dp(activity, 1), theme.accent);
+        badgeBg.setStroke(dp(activity, 1), 0xFF2563EB);
         badge.setBackground(badgeBg);
         LinearLayout.LayoutParams badgeLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -429,7 +588,7 @@ public final class ModChangelogSplash {
         subLp.bottomMargin = dp(activity, 12);
         root.addView(subtitle, subLp);
 
-        // Update status pill (tappable to force refresh or open release page)
+        // Update status pill
         final TextView updatePill = new TextView(activity);
         updatePill.setText(copy.checkingUpdate);
         updatePill.setTextColor(0xFFCBD5E1);
@@ -486,7 +645,7 @@ public final class ModChangelogSplash {
         });
         PatchUpdateChecker.checkInBackground(activity, forced, updateCb);
 
-        // Scrollable comparison card
+        // Scrollable comparison cards
         ScrollView scroll = new ScrollView(activity);
         scroll.setVerticalScrollBarEnabled(false);
         LinearLayout.LayoutParams scrollLp = new LinearLayout.LayoutParams(
@@ -497,61 +656,19 @@ public final class ModChangelogSplash {
         list.setOrientation(LinearLayout.VERTICAL);
 
         for (String[] row : copy.rows) {
-            list.addView(buildDiffCard(activity, row[0], row[1], row[2], isRtl, theme));
+            list.addView(buildDiffCard(activity, row[0], row[1], row[2], isRtl));
         }
 
         scroll.addView(list);
         root.addView(scroll, scrollLp);
 
-        // Mod UI Theme selector row (4 accent presets for Splash & MOD pill)
-        LinearLayout themeRow = new LinearLayout(activity);
-        themeRow.setOrientation(LinearLayout.HORIZONTAL);
-        themeRow.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout.LayoutParams trLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        trLp.bottomMargin = dp(activity, 10);
-
-        TextView themeLabel = new TextView(activity);
-        themeLabel.setText(isRtl ? "تم مود:" : "Mod Theme:");
-        themeLabel.setTextColor(0xFFCBD5E1);
-        themeLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
-        LinearLayout.LayoutParams tlLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        tlLp.setMarginEnd(dp(activity, 10));
-        themeRow.addView(themeLabel, tlLp);
-
-        for (int i = 0; i < THEMES.length; i++) {
-            final int presetIdx = i;
-            final ThemePreset p = THEMES[i];
-            View swatch = new View(activity);
-            GradientDrawable swBg = new GradientDrawable();
-            swBg.setShape(GradientDrawable.OVAL);
-            swBg.setColor(p.accent);
-            swBg.setStroke(dp(activity, i == selectedThemeIdx ? 3 : 1), i == selectedThemeIdx ? Color.WHITE : 0x55FFFFFF);
-            swatch.setBackground(swBg);
-            swatch.setContentDescription(p.name);
-            LinearLayout.LayoutParams swLp = new LinearLayout.LayoutParams(dp(activity, 26), dp(activity, 26));
-            swLp.setMarginEnd(dp(activity, 10));
-            swatch.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    prefs.edit().putInt(KEY_THEME, presetIdx).apply();
-                    applyPillTheme(activity, p);
-                    dialog.dismiss();
-                    showDialog(activity, prefs, true);
-                }
-            });
-            themeRow.addView(swatch, swLp);
-        }
-        root.addView(themeRow, trLp);
-
-        // Don't show again checkbox (pre-checked if already suppressed and opened via shortcut)
+        // Don't show again checkbox
         final CheckBox dontShow = new CheckBox(activity);
         dontShow.setText(copy.dontShowAgain);
         dontShow.setChecked(prefs.getBoolean(KEY_HIDE, false));
         dontShow.setTextColor(0xFFCBD5E1);
         dontShow.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        dontShow.setButtonTintList(ColorStateList.valueOf(theme.accent));
+        dontShow.setButtonTintList(ColorStateList.valueOf(0xFF3B82F6));
         LinearLayout.LayoutParams cbLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         cbLp.bottomMargin = dp(activity, 12);
@@ -565,14 +682,14 @@ public final class ModChangelogSplash {
 
         Button repoBtn = new Button(activity);
         repoBtn.setText(copy.repoLabel);
-        repoBtn.setTextColor(theme.accentText);
+        repoBtn.setTextColor(0xFFBFDBFE);
         repoBtn.setAllCaps(false);
         repoBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
         repoBtn.setTypeface(Typeface.DEFAULT_BOLD);
         GradientDrawable repoBg = new GradientDrawable();
-        repoBg.setColor(theme.cardBg);
+        repoBg.setColor(0xFF142038);
         repoBg.setCornerRadius(dp(activity, 12));
-        repoBg.setStroke(dp(activity, 1), theme.accent);
+        repoBg.setStroke(dp(activity, 1), 0xFF3B82F6);
         repoBtn.setBackground(repoBg);
         repoBtn.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -595,7 +712,7 @@ public final class ModChangelogSplash {
         cta.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
         cta.setTypeface(Typeface.DEFAULT_BOLD);
         GradientDrawable btnBg = new GradientDrawable();
-        btnBg.setColor(theme.accent);
+        btnBg.setColor(0xFF2563EB);
         btnBg.setCornerRadius(dp(activity, 12));
         cta.setBackground(btnBg);
         cta.setOnClickListener(new View.OnClickListener() {
@@ -603,6 +720,7 @@ public final class ModChangelogSplash {
             public void onClick(View v) {
                 prefs.edit().putBoolean(KEY_HIDE, dontShow.isChecked()).apply();
                 dialog.dismiss();
+                scheduleHomeCheck(activity, 250L);
             }
         });
         LinearLayout.LayoutParams btnLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1.15f);
@@ -616,13 +734,13 @@ public final class ModChangelogSplash {
         Log.i("JJ_SPLASH", "Displayed changelog splash for lang=" + lang + " forced=" + forced);
     }
 
-    private static View buildDiffCard(Context ctx, String heading, String origText, String modText, boolean isRtl, ThemePreset theme) {
+    private static View buildDiffCard(Context ctx, String heading, String origText, String modText, boolean isRtl) {
         LinearLayout card = new LinearLayout(ctx);
         card.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable cardBg = new GradientDrawable();
-        cardBg.setColor(theme.cardBg);
+        cardBg.setColor(0xFF142038);
         cardBg.setCornerRadius(dp(ctx, 12));
-        cardBg.setStroke(dp(ctx, 1), theme.cardStroke);
+        cardBg.setStroke(dp(ctx, 1), 0xFF233554);
         card.setBackground(cardBg);
         card.setPadding(dp(ctx, 14), dp(ctx, 11), dp(ctx, 14), dp(ctx, 11));
         LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(

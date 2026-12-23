@@ -190,7 +190,7 @@ public final class ModChangelogSplash {
             if (sm == null) {
                 return;
             }
-            String lang = currentLang();
+            String lang = currentLang(activity);
             boolean isFa = "fa".equals(lang);
             boolean isAr = "ar".equals(lang);
 
@@ -218,7 +218,25 @@ public final class ModChangelogSplash {
         }
     }
 
-    private static String currentLang() {
+    private static String currentLang(Context ctx) {
+        try {
+            if (ctx != null && Build.VERSION.SDK_INT >= 33) {
+                android.app.LocaleManager lm = ctx.getSystemService(android.app.LocaleManager.class);
+                if (lm != null && !lm.getApplicationLocales().isEmpty()) {
+                    Locale loc = lm.getApplicationLocales().get(0);
+                    if (loc != null && loc.getLanguage() != null) {
+                        return loc.getLanguage().toLowerCase(Locale.US);
+                    }
+                }
+            }
+            if (ctx != null) {
+                Locale loc = ctx.getResources().getConfiguration().getLocales().get(0);
+                if (loc != null && loc.getLanguage() != null) {
+                    return loc.getLanguage().toLowerCase(Locale.US);
+                }
+            }
+        } catch (Throwable ignored) {
+        }
         String lang = Locale.getDefault().getLanguage();
         return lang == null ? "en" : lang.toLowerCase(Locale.US);
     }
@@ -238,7 +256,7 @@ public final class ModChangelogSplash {
                 return;
             }
         }
-        String lang = currentLang();
+        String lang = currentLang(activity);
         boolean isRtl = "fa".equals(lang) || "ar".equals(lang);
         LocalizedCopy copy = copyFor(lang);
 

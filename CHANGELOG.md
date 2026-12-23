@@ -1,3 +1,9 @@
+## [1.1.0](https://github.com/NaxonM/morphe-jumpjump-patches/compare/v1.0.0...v1.1.0) (2026-12-23)
+
+### ✨ New Features
+
+* trim changelog to key changes and add GitHub Releases update checker ([6e9419f](https://github.com/NaxonM/morphe-jumpjump-patches/commit/6e9419f440894f8b29b5fc08665d0b3d5d9cacf2))
+
 ## 1.0.0 (2026-12-23)
 
 ### ✨ New Features

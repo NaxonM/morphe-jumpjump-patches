@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-23T21:51:01",
-  "description": "## [1.1.0](https://github.com/NaxonM/morphe-jumpjump-patches/compare/v1.0.0...v1.1.0) (2026-12-23)\n\n### ✨ New Features\n\n* trim changelog to key changes and add GitHub Releases update checker ([6e9419f](https://github.com/NaxonM/morphe-jumpjump-patches/commit/6e9419f440894f8b29b5fc08665d0b3d5d9cacf2))",
-  "download_url": "https://github.com/NaxonM/morphe-jumpjump-patches/releases/download/v1.1.0/patches-1.1.0.mpp",
+  "created_at": "2026-12-23T21:58:03",
+  "description": "## [1.1.1](https://github.com/NaxonM/morphe-jumpjump-patches/compare/v1.1.0...v1.1.1) (2026-12-23)\n\n### 🐛 Bug Fixes\n\n* update via Morphe Manager, sync BuildConfig version, make 3.6.5 MOD badge clickable ([a6386e2](https://github.com/NaxonM/morphe-jumpjump-patches/commit/a6386e28a18714865811ba0f034c404770a9070f))",
+  "download_url": "https://github.com/NaxonM/morphe-jumpjump-patches/releases/download/v1.1.1/patches-1.1.1.mpp",
   "signature_download_url": "",
-  "version": "1.1.0"
+  "version": "1.1.1"
 }

@@ -56,7 +56,7 @@ public final class StartupHelper {
         SharedPreferences prefs = context.getSharedPreferences(FLUTTER_PREFS, Context.MODE_PRIVATE);
         if (!prefs.contains(KEY_SPLIT_MODE)) {
             prefs.edit()
-                    .putLong(KEY_SPLIT_MODE, 1L)
+                    .putLong(KEY_SPLIT_MODE, 2L) // 0=All Uses, 1=Uses VPN, 2=Bypass VPN
                     .putString(KEY_SPLIT_BYPASS, IR_BYPASS_PACKAGES)
                     .commit();
         }

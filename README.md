@@ -2,7 +2,7 @@
 
 Modular [Morphe](https://github.com/MorpheApp) patch bundle for **JumpJump VPN 3.6.5** (`app.jumpjumpvpn.jumpjumpvpn`, `arm64-v8a`), ported from the standalone `jjclean-365` patch stack.
 
-## Patches Included (10)
+## Patches Included (11)
 
 | Patch | Target | Description |
 |---|---|---|
@@ -10,12 +10,13 @@ Modular [Morphe](https://github.com/MorpheApp) patch bundle for **JumpJump VPN 3
 | **Bypass Limits & Unlock Features** | `3.6.5` | Rewrites `apiServiceCallApi` / `sendHttpRequest` responses via `ResponseRewriter`, unlocks Split Tunneling, hides VIP/invite/ads/update prompts, removes runtime/traffic timers, and disables Go/disk loggers. |
 | **Remove Ads, Telemetry & Debloat** | `3.6.5` | Strips ad/billing/AgeSignals/DataTransport components & permissions from `AndroidManifest.xml` (keeping `FirebaseInitProvider` + `remoteconfig` + deactivation meta), spoofs device IDs via `SyntheticFingerprint` (zero-local-register helpers), neutralizes AppMetrica/DataTransport/AgeSignals/PlayIntegrity, deletes 43 dead ad assets/`libunitycoherencenative.so`, and strips 38,801 dead ad classes (including `Lyads/`) while preserving the 6 R8-merged helper classes. |
 | **Skip Onboarding** | `3.6.5` | Pre-populates `FlutterSharedPreferences` on first launch to skip onboarding/consent dialogs. |
-| **Preset Iran Split Tunneling** | `3.6.5` | Pre-populates bypass mode with 21 Iranian banking, telecom, shopping, and utility packages on first launch. |
+| **Preset Iran Split Tunneling** | `3.6.5` | Pre-populates `Bypass VPN` mode (`flutter.splitMode = 2`) with 21 Iranian banking, telecom, shopping, and utility packages on first launch. |
 | **AdGuard + Cloudflare DNS** | `3.6.5` | Prepends AdGuard ad-blocking DNS (`94.140.14.14`) before Cloudflare (`1.1.1.1`) and sets the VPN session label to `JumpJump MOD`. |
 | **Quick Settings Tile** | `3.6.5` | Adds `app.jumpjump.extension.QuickTileService` (`JumpJump MOD`, monochrome `J` vector `res/drawable/ic_xvpn_tile.xml`) with `ConnectivityManager` `TRANSPORT_VPN` state detection and headless connect/disconnect even after `am force-stop`. |
 | **MOD Version Badge** | `3.6.5` | Appends ` MOD` to `PackageInfoPlugin`'s `versionName` (`3.6.5 MOD` in Home top-right, `V3.6.5 MOD` in Settings). |
 | **Hide VIP Servers** | `3.6.5` | Filters unavailable VIP locations (`memberLevel > 0`) out of `response.bodyContent` server catalog JSON (`ResponseRewriter`), leaving only free nodes across each country. |
-| **Clean Home & Settings UI** | `3.6.5` (`libapp.so`) | Hides Home top-bar Mail button, Settings `ACCOUNT` and `SECURITY` sections, and trims `APP` to `Languages` + `Versions`. |
+| **Clean Home & Settings UI** | `3.6.5` (`libapp.so`) | Hides Home top-bar Mail button, Settings `SECURITY` section, and trims `APP` to `Languages` + `Versions`. Keeps `ACCOUNT` visible for free sign-in. |
+| **Hide Account Section** *(optional, default off)* | `3.6.5` (`libapp.so`) | Hides the Settings `ACCOUNT` section. Keep disabled if you want to sign in to a free account (which populates `cdnPreferredIps.cf`). |
 
 ## Build
 

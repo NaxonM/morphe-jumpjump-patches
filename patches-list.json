@@ -58,7 +58,7 @@
     },
     {
       "name": "Clean Home & Settings UI",
-      "description": "Patches Flutter AOT libapp.so (3.6.5) to hide the Home Mail button, Settings ACCOUNT and SECURITY sections, and trim APP to Languages + Versions.",
+      "description": "Patches Flutter AOT libapp.so (3.6.5) to hide the Home Mail button, Settings SECURITY section, and trim APP to Languages + Versions. Keeps ACCOUNT visible so you can sign in.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -87,6 +87,33 @@
       "name": "Core Cert Spoof & Unlimited Timer",
       "description": "Spoofs the Play Store cert summary inside libgojni.so, disables the 90-minute runtime cutoff, and stubs native Go telemetry/pprof endpoints.",
       "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "app.jumpjumpvpn.jumpjumpvpn",
+          "name": "JumpJump VPN",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#2563EB",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "3.6.5",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": "Exact native offsets verified for JumpJump VPN 3.6.5 (arm64-v8a)."
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide Account Section",
+      "description": "Hides the Settings ACCOUNT section in libapp.so (3.6.5). Disable this if you want to sign in to a free account for cdnPreferredIps.",
+      "default": false,
       "category": null,
       "compatiblePackages": [
         {

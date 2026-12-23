@@ -6,10 +6,13 @@ import app.jumpjump.patches.shared.patchBytesChecked
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.resourceFile
 
+// const SizedBox.shrink() (PP[0x25890]) returned from helper build methods
+private const val SHRINK_STUB_HEX = "60974091004844f9c0035fd6"
+
 @Suppress("unused")
 val cleanUiPatch = patch(
     name = "Clean Home & Settings UI",
-    description = "Patches Flutter AOT libapp.so (3.6.5) to hide the Home Mail button, Settings ACCOUNT and SECURITY sections, and trim APP to Languages + Versions.",
+    description = "Patches Flutter AOT libapp.so (3.6.5) to hide the Home Mail button, Settings SECURITY section, and trim APP to Languages + Versions. Keeps ACCOUNT visible so you can sign in.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_JUMPJUMP_365)
@@ -18,11 +21,9 @@ val cleanUiPatch = patch(
         val soFile = resourceFile("lib/arm64-v8a/libapp.so")
         val data = soFile.readBytes()
 
-        // const SizedBox.shrink() (PP[0x25890]) returned from helper build methods
-        val shrinkStub = hexToBytes("60974091004844f9c0035fd6")
+        val shrinkStub = hexToBytes(SHRINK_STUB_HEX)
         val shrinkTargets = listOf(
             Triple(0x803DC4, "fd79bfa9fd030faaef2100d1", "HomeScreen Mail button"),
-            Triple(0x8110D8, "fd79bfa9fd030faaef6100d1", "Settings ACCOUNT section"),
             Triple(0x813458, "fd79bfa9fd030faaef2101d1", "Settings SECURITY section"),
         )
         for ((offset, origHex, label) in shrinkTargets) {
@@ -49,6 +50,30 @@ val cleanUiPatch = patch(
             hexToBytes("000280d2"), // mov x0, #0x10
             hexToBytes("800080d2"), // mov x0, #4
             "libapp.so APP growable length",
+        )
+
+        soFile.writeBytes(data)
+    }
+}
+
+@Suppress("unused")
+val hideAccountSectionPatch = patch(
+    name = "Hide Account Section",
+    description = "Hides the Settings ACCOUNT section in libapp.so (3.6.5). Disable this if you want to sign in to a free account for cdnPreferredIps.",
+    default = false,
+) {
+    compatibleWith(COMPATIBILITY_JUMPJUMP_365)
+
+    execute {
+        val soFile = resourceFile("lib/arm64-v8a/libapp.so")
+        val data = soFile.readBytes()
+
+        patchBytesChecked(
+            data,
+            0x8110D8,
+            hexToBytes("fd79bfa9fd030faaef6100d1"), // Settings ACCOUNT section
+            hexToBytes(SHRINK_STUB_HEX),
+            "libapp.so Settings ACCOUNT section",
         )
 
         soFile.writeBytes(data)

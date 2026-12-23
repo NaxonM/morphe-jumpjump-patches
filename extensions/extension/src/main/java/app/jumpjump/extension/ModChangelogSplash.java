@@ -22,10 +22,12 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.Button;
 import android.widget.CheckBox;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import java.lang.ref.WeakReference;
 import java.util.Arrays;
 import java.util.Locale;
 
@@ -36,7 +38,9 @@ public final class ModChangelogSplash {
     public static final String ACTION_SHOW_MOD_INFO = "app.jumpjump.action.SHOW_MOD_INFO";
     private static final String PREFS_NAME = "morphe_mod_splash";
     private static final String KEY_HIDE = "hide_splash_v365";
+    private static final String BADGE_TAG = "jj_mod_badge_overlay";
     private static volatile boolean shownInProcess = false;
+    private static WeakReference<Dialog> activeDialogRef = null;
 
     private ModChangelogSplash() {
     }
@@ -47,6 +51,7 @@ public final class ModChangelogSplash {
         }
         try {
             registerShortcuts(activity);
+            attachBadgeOverlay(activity);
             if (isShowInfoIntent(activity.getIntent())) {
                 shownInProcess = true;
                 postDialog(activity, true);
@@ -65,6 +70,74 @@ public final class ModChangelogSplash {
         } catch (Throwable t) {
             Log.e("JJ_SPLASH", "showIfNeeded error", t);
         }
+    }
+
+    private static void attachBadgeOverlay(final Activity activity) {
+        Window window = activity.getWindow();
+        if (window == null) {
+            return;
+        }
+        View decor = window.getDecorView();
+        if (decor == null) {
+            return;
+        }
+        decor.post(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    if (activity.isFinishing() || activity.isDestroyed()) {
+                        return;
+                    }
+                    ViewGroup content = activity.findViewById(android.R.id.content);
+                    if (content == null || content.findViewWithTag(BADGE_TAG) != null) {
+                        return;
+                    }
+                    FrameLayout hit = new FrameLayout(activity);
+                    hit.setTag(BADGE_TAG);
+                    hit.setContentDescription("Mod Info & Updates");
+                    hit.setClickable(true);
+                    hit.setFocusable(true);
+
+                    // Subtle indicator dot shown only when a newer patch release is detected.
+                    final View updateDot = new View(activity);
+                    GradientDrawable dotBg = new GradientDrawable();
+                    dotBg.setShape(GradientDrawable.OVAL);
+                    dotBg.setColor(0xFF22C55E);
+                    updateDot.setBackground(dotBg);
+                    updateDot.setVisibility(View.GONE);
+                    FrameLayout.LayoutParams dotLp = new FrameLayout.LayoutParams(
+                            dp(activity, 7), dp(activity, 7), Gravity.TOP | Gravity.START);
+                    dotLp.topMargin = dp(activity, 6);
+                    dotLp.leftMargin = dp(activity, 4);
+                    hit.addView(updateDot, dotLp);
+
+                    hit.setOnClickListener(new View.OnClickListener() {
+                        @Override
+                        public void onClick(View v) {
+                            postDialog(activity, true);
+                        }
+                    });
+
+                    int statusH = sysDimen(activity, "status_bar_height", 28);
+                    FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                            dp(activity, 98), dp(activity, 26), Gravity.TOP | Gravity.END);
+                    lp.topMargin = Math.max(statusH - dp(activity, 2), dp(activity, 24));
+                    lp.rightMargin = dp(activity, 4);
+                    content.addView(hit, lp);
+                    hit.bringToFront();
+
+                    PatchUpdateChecker.checkInBackground(activity, false, new PatchUpdateChecker.Callback() {
+                        @Override
+                        public void onResult(boolean hasUpdate, String latestVersion, String releaseUrl, String statusKey) {
+                            updateDot.setVisibility(hasUpdate ? View.VISIBLE : View.GONE);
+                        }
+                    });
+                    Log.i("JJ_SPLASH", "Attached clickable overlay over 3.6.5 MOD badge");
+                } catch (Throwable t) {
+                    Log.e("JJ_SPLASH", "attachBadgeOverlay error", t);
+                }
+            }
+        });
     }
 
     public static void handleNewIntent(final Activity activity, final Intent intent) {
@@ -159,6 +232,12 @@ public final class ModChangelogSplash {
     }
 
     private static void showDialog(final Activity activity, final SharedPreferences prefs, boolean forced) {
+        if (activeDialogRef != null) {
+            Dialog existing = activeDialogRef.get();
+            if (existing != null && existing.isShowing()) {
+                return;
+            }
+        }
         String lang = currentLang();
         boolean isRtl = "fa".equals(lang) || "ar".equals(lang);
         LocalizedCopy copy = copyFor(lang);
@@ -275,11 +354,7 @@ public final class ModChangelogSplash {
             @Override
             public void onClick(View v) {
                 if (hasUpdateHolder[0]) {
-                    try {
-                        activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(updateUrlHolder[0])));
-                    } catch (Throwable t) {
-                        Log.e("JJ_SPLASH", "Failed to open release URL", t);
-                    }
+                    PatchUpdateChecker.openMorpheOrReleases(activity, updateUrlHolder[0]);
                 } else {
                     updatePill.setText(finalCopy.checkingUpdate);
                     PatchUpdateChecker.checkInBackground(activity, true, updateCb);
@@ -371,6 +446,7 @@ public final class ModChangelogSplash {
         root.addView(actions, actionsLp);
 
         dialog.setContentView(root);
+        activeDialogRef = new WeakReference<Dialog>(dialog);
         dialog.show();
         Log.i("JJ_SPLASH", "Displayed changelog splash for lang=" + lang + " forced=" + forced);
     }
@@ -459,7 +535,7 @@ public final class ModChangelogSplash {
                     "پچ v" + PatchUpdateChecker.PATCH_VERSION + "  •  JumpJump VPN 3.6.5",
                     "در حال بررسی نسخه جدید...",
                     "شما روی آخرین نسخه هستید (v" + PatchUpdateChecker.PATCH_VERSION + ") — برای بررسی مجدد بزنید",
-                    "نسخه جدید v{v} منتشر شد — برای دانلود بزنید",
+                    "نسخه جدید v{v} منتشر شد — از طریق Morphe Manager آپدیت کنید",
                     "بررسی آپدیت ناموفق بود — برای تلاش مجدد بزنید",
                     "دیگر نمایش داده نشود (از شورتکات آیکون قابل باز کردن است)",
                     "ریپوی پچ",
@@ -489,7 +565,7 @@ public final class ModChangelogSplash {
                     "الباتش v" + PatchUpdateChecker.PATCH_VERSION + "  •  JumpJump VPN 3.6.5",
                     "جاري التحقق من التحديثات...",
                     "أنت على أحدث إصدار (v" + PatchUpdateChecker.PATCH_VERSION + ") — اضغط لإعادة التحقق",
-                    "يتوفر إصدار جديد v{v} — اضغط للتنزيل",
+                    "يتوفر إصدار جديد v{v} — حدّث عبر Morphe Manager",
                     "تعذر التحقق — اضغط للمحاولة مجدداً",
                     "عدم الإظهار مرة أخرى (متاح من اختصار الأيقونة)",
                     "المستودع",
@@ -519,7 +595,7 @@ public final class ModChangelogSplash {
                     "Патч v" + PatchUpdateChecker.PATCH_VERSION + "  •  JumpJump VPN 3.6.5",
                     "Проверка обновлений...",
                     "Установлена актуальная версия (v" + PatchUpdateChecker.PATCH_VERSION + ")",
-                    "Доступно обновление v{v} — нажмите для загрузки",
+                    "Доступно v{v} — обновите через Morphe Manager",
                     "Не удалось проверить — нажмите для повтора",
                     "Больше не показывать (доступно в ярлыке)",
                     "Репозиторий",
@@ -546,7 +622,7 @@ public final class ModChangelogSplash {
                     "Yama v" + PatchUpdateChecker.PATCH_VERSION + "  •  JumpJump VPN 3.6.5",
                     "Güncellemeler kontrol ediliyor...",
                     "Güncel sürüm kullanıyorsunuz (v" + PatchUpdateChecker.PATCH_VERSION + ")",
-                    "Yeni sürüm v{v} mevcut — indirmek için dokunun",
+                    "Yeni sürüm v{v} — Morphe Manager ile güncelleyin",
                     "Kontrol edilemedi — tekrar denemek için dokunun",
                     "Bir daha gösterme (simgeden açılabilir)",
                     "Repo",
@@ -573,7 +649,7 @@ public final class ModChangelogSplash {
                     "补丁 v" + PatchUpdateChecker.PATCH_VERSION + "  •  JumpJump VPN 3.6.5",
                     "正在检查更新...",
                     "当前已是最新版本 (v" + PatchUpdateChecker.PATCH_VERSION + ")",
-                    "发现新版本 v{v} — 点击下载",
+                    "发现新版本 v{v} — 请通过 Morphe Manager 更新",
                     "检查失败 — 点击重试",
                     "不再显示（可从应用图标快捷方式打开）",
                     "仓库",
@@ -599,7 +675,7 @@ public final class ModChangelogSplash {
                 "Patch v" + PatchUpdateChecker.PATCH_VERSION + "  •  JumpJump VPN 3.6.5",
                 "Checking for patch updates...",
                 "Up to date (v" + PatchUpdateChecker.PATCH_VERSION + ") — tap to recheck",
-                "Update available: v{v} — tap to download",
+                "Update v{v} available — open Morphe Manager to update",
                 "Couldn't check for updates — tap to retry",
                 "Don't show again (reopen from app icon shortcut)",
                 "Patch Repo",

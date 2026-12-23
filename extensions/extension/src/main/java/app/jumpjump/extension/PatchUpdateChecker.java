@@ -21,7 +21,8 @@ import java.util.Locale;
 @SuppressWarnings("unused")
 public final class PatchUpdateChecker {
 
-    public static final String PATCH_VERSION = "1.0.0";
+    public static final String PATCH_VERSION = BuildConfig.PATCH_VERSION;
+    private static final String MORPHE_MANAGER_PKG = "app.morphe.manager";
     private static final String RELEASES_API =
             "https://api.github.com/repos/NaxonM/morphe-jumpjump-patches/releases/latest";
     private static final String RELEASES_PAGE =
@@ -178,39 +179,59 @@ public final class PatchUpdateChecker {
         });
     }
 
+    public static void openMorpheOrReleases(Context context, String releaseUrl) {
+        try {
+            Intent morpheIntent = context.getPackageManager().getLaunchIntentForPackage(MORPHE_MANAGER_PKG);
+            if (morpheIntent != null) {
+                morpheIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                context.startActivity(morpheIntent);
+                return;
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
+            String target = (releaseUrl != null && !releaseUrl.isEmpty()) ? releaseUrl : RELEASES_PAGE;
+            Intent web = new Intent(Intent.ACTION_VIEW, Uri.parse(target));
+            web.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(web);
+        } catch (Throwable t) {
+            Log.e("JJ_UPD", "Failed to open Morphe Manager or release URL", t);
+        }
+    }
+
     private static void showUpdateDialog(final Activity activity, String latestVersion, final String releaseUrl) {
         String lang = currentLang();
         String title;
         String message;
-        String downloadBtn;
+        String updateBtn;
         String laterBtn;
         if ("fa".equals(lang)) {
             title = "نسخه‌ی جدید پچ در دسترس است";
-            message = "نسخه‌ی فعلی: v" + PATCH_VERSION + "\nنسخه‌ی جدید: v" + latestVersion;
-            downloadBtn = "دانلود آپدیت";
+            message = "نسخه‌ی فعلی: v" + PATCH_VERSION + "\nنسخه‌ی جدید: v" + latestVersion
+                    + "\n\nبرای آپدیت، برنامه‌ی Morphe Manager را باز کنید و پچ را دوباره اعمال نمایید.";
+            updateBtn = "باز کردن Morphe";
             laterBtn = "بعداً";
         } else if ("ar".equals(lang)) {
             title = "يتوفر تحديث جديد للباتش";
-            message = "الإصدار الحالي: v" + PATCH_VERSION + "\nالإصدار الجديد: v" + latestVersion;
-            downloadBtn = "تنزيل التحديث";
+            message = "الإصدار الحالي: v" + PATCH_VERSION + "\nالإصدار الجديد: v" + latestVersion
+                    + "\n\nافتح Morphe Manager لإعادة تطبيق التحديث.";
+            updateBtn = "فتح Morphe";
             laterBtn = "لاحقاً";
         } else {
             title = "Patch Update Available";
-            message = "Current: v" + PATCH_VERSION + "\nLatest: v" + latestVersion;
-            downloadBtn = "Download Update";
+            message = "Current: v" + PATCH_VERSION + "\nLatest: v" + latestVersion
+                    + "\n\nOpen Morphe Manager to update and re-patch the app.";
+            updateBtn = "Open Morphe";
             laterBtn = "Later";
         }
 
         new AlertDialog.Builder(activity)
                 .setTitle(title)
                 .setMessage(message)
-                .setPositiveButton(downloadBtn, new DialogInterface.OnClickListener() {
+                .setPositiveButton(updateBtn, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
-                        try {
-                            activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(releaseUrl)));
-                        } catch (Throwable ignored) {
-                        }
+                        openMorpheOrReleases(activity, releaseUrl);
                     }
                 })
                 .setNegativeButton(laterBtn, null)

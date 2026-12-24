@@ -19,7 +19,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import org.w3c.dom.Element
 
 private const val DEFAULT_MOD_PACKAGE = "app.jumpjumpvpn.mod"
-private const val DEFAULT_MOD_APP_NAME = "JumpJump MOD"
+private const val DEFAULT_MOD_APP_NAME = "JumpJumpVPN"
 private val PACKAGE_REGEX = Regex("^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$")
 
 private const val GET_PKG_FN_VA = 0x312BE10L
@@ -31,7 +31,7 @@ private const val GET_PKG_ORIG_PROLOGUE_16 = "900b40f9ff6330ebe9020054fe0f1ef8"
 @Suppress("unused")
 val customPackageNamePatch = patch(
     name = "Custom package name",
-    description = "Renames the app package and launcher label (default: app.jumpjumpvpn.mod / \"JumpJump MOD\") so it installs side-by-side with the original app, updates provider authorities and internal intent strings, and returns the original package name in libgojni.so for backend compatibility.",
+    description = "Renames the app package (default: app.jumpjumpvpn.mod) so it installs side-by-side with the original app while keeping the original launcher label (JumpJumpVPN) unless customized, updates provider authorities and internal intent strings, and returns the original package name in libgojni.so for backend compatibility.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_JUMPJUMP_365)
@@ -81,11 +81,15 @@ val customPackageNamePatch = patch(
                     }
 
                     "application" -> {
-                        el.setAttribute("android:label", newAppName)
+                        if (newAppName != DEFAULT_MOD_APP_NAME) {
+                            el.setAttribute("android:label", newAppName)
+                        }
                     }
 
                     "service" -> {
-                        if (el.getAttribute("android:name") == "$PACKAGE_NAME.vpn.service.V2RayVpnService") {
+                        if (newAppName != DEFAULT_MOD_APP_NAME &&
+                            el.getAttribute("android:name") == "$PACKAGE_NAME.vpn.service.V2RayVpnService"
+                        ) {
                             el.setAttribute("android:label", newAppName)
                         }
                     }

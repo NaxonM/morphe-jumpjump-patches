@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.2.2",
+  "version": "1.3.0",
   "patches": [
     {
       "name": "Clean Home & Settings UI",
@@ -55,6 +55,79 @@
         }
       ],
       "options": []
+    },
+    {
+      "name": "Custom app icon",
+      "description": "Replaces legacy, round, and adaptive launcher icons with the custom dark-navy glowing J icon.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "app.jumpjumpvpn.jumpjumpvpn",
+          "name": "JumpJump VPN",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#2563EB",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "3.6.5",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Custom package name",
+      "description": "Renames the app package and launcher label (default: app.jumpjumpvpn.mod / \"JumpJump MOD\") so it installs side-by-side with the original app, updates provider authorities and internal intent strings, and returns the original package name in libgojni.so for backend compatibility.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "app.jumpjumpvpn.jumpjumpvpn",
+          "name": "JumpJump VPN",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#2563EB",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "3.6.5",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": "Exact native offsets verified for JumpJump VPN 3.6.5 (arm64-v8a)."
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "packageName",
+          "title": "Package name",
+          "description": "Android application ID used for side-by-side installation.",
+          "required": true,
+          "type": "kotlin.String",
+          "default": "app.jumpjumpvpn.mod",
+          "values": null
+        },
+        {
+          "key": "appName",
+          "title": "App name",
+          "description": "Launcher label shown under the app icon.",
+          "required": true,
+          "type": "kotlin.String",
+          "default": "JumpJump MOD",
+          "values": null
+        }
+      ]
     },
     {
       "name": "Hide Account section",

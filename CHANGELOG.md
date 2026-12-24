@@ -1,3 +1,9 @@
+## [1.3.0](https://github.com/NaxonM/morphe-jumpjump-patches/compare/v1.2.2...v1.3.0) (2026-12-24)
+
+### ✨ New Features
+
+* add Custom package name and Custom app icon patches ([441de4f](https://github.com/NaxonM/morphe-jumpjump-patches/commit/441de4f207f9ee549d6e42b4e93bd34a9f712c84))
+
 ## [1.2.2](https://github.com/NaxonM/morphe-jumpjump-patches/compare/v1.2.1...v1.2.2) (2026-12-24)
 
 ### 🐛 Bug Fixes

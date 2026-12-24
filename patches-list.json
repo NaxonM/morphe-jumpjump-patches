@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "patches": [
     {
       "name": "Clean Home & Settings UI",
@@ -12,17 +12,19 @@
           "packageName": "app.jumpjumpvpn.jumpjumpvpn",
           "name": "JumpJump VPN",
           "description": null,
-          "apkFileType": "APK",
+          "apkFileType": "APKM",
           "appIconColor": "#2563EB",
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
             {
               "version": "3.6.5",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 365
+              },
               "isExperimental": false,
-              "minSdk": null,
-              "description": "Exact native offsets verified for JumpJump VPN 3.6.5 (arm64-v8a)."
+              "minSdk": 24,
+              "description": "Exact native offsets verified for JumpJump VPN 3.6.5 (arm64-v8a). Download: https://www.apkmirror.com/apk/soon-bodywerkz/jumpjumpvpn-fast-secure-vpn/jumpjumpvpn-fast-secure-3-6-5-release/"
             }
           ]
         }
@@ -39,17 +41,19 @@
           "packageName": "app.jumpjumpvpn.jumpjumpvpn",
           "name": "JumpJump VPN",
           "description": null,
-          "apkFileType": "APK",
+          "apkFileType": "APKM",
           "appIconColor": "#2563EB",
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
             {
               "version": "3.6.5",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 365
+              },
               "isExperimental": false,
-              "minSdk": null,
-              "description": null
+              "minSdk": 24,
+              "description": "Download 3.6.5 bundle from APKMirror: https://www.apkmirror.com/apk/soon-bodywerkz/jumpjumpvpn-fast-secure-vpn/jumpjumpvpn-fast-secure-3-6-5-release/"
             }
           ]
         }
@@ -66,17 +70,19 @@
           "packageName": "app.jumpjumpvpn.jumpjumpvpn",
           "name": "JumpJump VPN",
           "description": null,
-          "apkFileType": "APK",
+          "apkFileType": "APKM",
           "appIconColor": "#2563EB",
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
             {
               "version": "3.6.5",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 365
+              },
               "isExperimental": false,
-              "minSdk": null,
-              "description": null
+              "minSdk": 24,
+              "description": "Download 3.6.5 bundle from APKMirror: https://www.apkmirror.com/apk/soon-bodywerkz/jumpjumpvpn-fast-secure-vpn/jumpjumpvpn-fast-secure-3-6-5-release/"
             }
           ]
         }
@@ -85,7 +91,7 @@
     },
     {
       "name": "Custom package name",
-      "description": "Renames the app package and launcher label (default: app.jumpjumpvpn.mod / \"JumpJump MOD\") so it installs side-by-side with the original app, updates provider authorities and internal intent strings, and returns the original package name in libgojni.so for backend compatibility.",
+      "description": "Renames the app package (default: app.jumpjumpvpn.mod) so it installs side-by-side with the original app while keeping the original launcher label (JumpJumpVPN) unless customized, updates provider authorities and internal intent strings, and returns the original package name in libgojni.so for backend compatibility.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -93,17 +99,19 @@
           "packageName": "app.jumpjumpvpn.jumpjumpvpn",
           "name": "JumpJump VPN",
           "description": null,
-          "apkFileType": "APK",
+          "apkFileType": "APKM",
           "appIconColor": "#2563EB",
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
             {
               "version": "3.6.5",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 365
+              },
               "isExperimental": false,
-              "minSdk": null,
-              "description": "Exact native offsets verified for JumpJump VPN 3.6.5 (arm64-v8a)."
+              "minSdk": 24,
+              "description": "Exact native offsets verified for JumpJump VPN 3.6.5 (arm64-v8a). Download: https://www.apkmirror.com/apk/soon-bodywerkz/jumpjumpvpn-fast-secure-vpn/jumpjumpvpn-fast-secure-3-6-5-release/"
             }
           ]
         }
@@ -124,7 +132,7 @@
           "description": "Launcher label shown under the app icon.",
           "required": true,
           "type": "kotlin.String",
-          "default": "JumpJump MOD",
+          "default": "JumpJumpVPN",
           "values": null
         }
       ]
@@ -139,17 +147,19 @@
           "packageName": "app.jumpjumpvpn.jumpjumpvpn",
           "name": "JumpJump VPN",
           "description": null,
-          "apkFileType": "APK",
+          "apkFileType": "APKM",
           "appIconColor": "#2563EB",
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
             {
               "version": "3.6.5",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 365
+              },
               "isExperimental": false,
-              "minSdk": null,
-              "description": "Exact native offsets verified for JumpJump VPN 3.6.5 (arm64-v8a)."
+              "minSdk": 24,
+              "description": "Exact native offsets verified for JumpJump VPN 3.6.5 (arm64-v8a). Download: https://www.apkmirror.com/apk/soon-bodywerkz/jumpjumpvpn-fast-secure-vpn/jumpjumpvpn-fast-secure-3-6-5-release/"
             }
           ]
         }
@@ -166,17 +176,19 @@
           "packageName": "app.jumpjumpvpn.jumpjumpvpn",
           "name": "JumpJump VPN",
           "description": null,
-          "apkFileType": "APK",
+          "apkFileType": "APKM",
           "appIconColor": "#2563EB",
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
             {
               "version": "3.6.5",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 365
+              },
               "isExperimental": false,
-              "minSdk": null,
-              "description": null
+              "minSdk": 24,
+              "description": "Download 3.6.5 bundle from APKMirror: https://www.apkmirror.com/apk/soon-bodywerkz/jumpjumpvpn-fast-secure-vpn/jumpjumpvpn-fast-secure-3-6-5-release/"
             }
           ]
         }
@@ -193,17 +205,19 @@
           "packageName": "app.jumpjumpvpn.jumpjumpvpn",
           "name": "JumpJump VPN",
           "description": null,
-          "apkFileType": "APK",
+          "apkFileType": "APKM",
           "appIconColor": "#2563EB",
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
             {
               "version": "3.6.5",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 365
+              },
               "isExperimental": false,
-              "minSdk": null,
-              "description": null
+              "minSdk": 24,
+              "description": "Download 3.6.5 bundle from APKMirror: https://www.apkmirror.com/apk/soon-bodywerkz/jumpjumpvpn-fast-secure-vpn/jumpjumpvpn-fast-secure-3-6-5-release/"
             }
           ]
         }
@@ -220,17 +234,19 @@
           "packageName": "app.jumpjumpvpn.jumpjumpvpn",
           "name": "JumpJump VPN",
           "description": null,
-          "apkFileType": "APK",
+          "apkFileType": "APKM",
           "appIconColor": "#2563EB",
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
             {
               "version": "3.6.5",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 365
+              },
               "isExperimental": false,
-              "minSdk": null,
-              "description": null
+              "minSdk": 24,
+              "description": "Download 3.6.5 bundle from APKMirror: https://www.apkmirror.com/apk/soon-bodywerkz/jumpjumpvpn-fast-secure-vpn/jumpjumpvpn-fast-secure-3-6-5-release/"
             }
           ]
         }
@@ -247,17 +263,19 @@
           "packageName": "app.jumpjumpvpn.jumpjumpvpn",
           "name": "JumpJump VPN",
           "description": null,
-          "apkFileType": "APK",
+          "apkFileType": "APKM",
           "appIconColor": "#2563EB",
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
             {
               "version": "3.6.5",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 365
+              },
               "isExperimental": false,
-              "minSdk": null,
-              "description": null
+              "minSdk": 24,
+              "description": "Download 3.6.5 bundle from APKMirror: https://www.apkmirror.com/apk/soon-bodywerkz/jumpjumpvpn-fast-secure-vpn/jumpjumpvpn-fast-secure-3-6-5-release/"
             }
           ]
         }
@@ -274,17 +292,19 @@
           "packageName": "app.jumpjumpvpn.jumpjumpvpn",
           "name": "JumpJump VPN",
           "description": null,
-          "apkFileType": "APK",
+          "apkFileType": "APKM",
           "appIconColor": "#2563EB",
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
             {
               "version": "3.6.5",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 365
+              },
               "isExperimental": false,
-              "minSdk": null,
-              "description": null
+              "minSdk": 24,
+              "description": "Download 3.6.5 bundle from APKMirror: https://www.apkmirror.com/apk/soon-bodywerkz/jumpjumpvpn-fast-secure-vpn/jumpjumpvpn-fast-secure-3-6-5-release/"
             }
           ]
         }
@@ -301,17 +321,19 @@
           "packageName": "app.jumpjumpvpn.jumpjumpvpn",
           "name": "JumpJump VPN",
           "description": null,
-          "apkFileType": "APK",
+          "apkFileType": "APKM",
           "appIconColor": "#2563EB",
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
             {
               "version": "3.6.5",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 365
+              },
               "isExperimental": false,
-              "minSdk": null,
-              "description": null
+              "minSdk": 24,
+              "description": "Download 3.6.5 bundle from APKMirror: https://www.apkmirror.com/apk/soon-bodywerkz/jumpjumpvpn-fast-secure-vpn/jumpjumpvpn-fast-secure-3-6-5-release/"
             }
           ]
         }
@@ -328,17 +350,19 @@
           "packageName": "app.jumpjumpvpn.jumpjumpvpn",
           "name": "JumpJump VPN",
           "description": null,
-          "apkFileType": "APK",
+          "apkFileType": "APKM",
           "appIconColor": "#2563EB",
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
             {
               "version": "3.6.5",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 365
+              },
               "isExperimental": false,
-              "minSdk": null,
-              "description": null
+              "minSdk": 24,
+              "description": "Download 3.6.5 bundle from APKMirror: https://www.apkmirror.com/apk/soon-bodywerkz/jumpjumpvpn-fast-secure-vpn/jumpjumpvpn-fast-secure-3-6-5-release/"
             }
           ]
         }
@@ -355,17 +379,19 @@
           "packageName": "app.jumpjumpvpn.jumpjumpvpn",
           "name": "JumpJump VPN",
           "description": null,
-          "apkFileType": "APK",
+          "apkFileType": "APKM",
           "appIconColor": "#2563EB",
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
             {
               "version": "3.6.5",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 365
+              },
               "isExperimental": false,
-              "minSdk": null,
-              "description": null
+              "minSdk": 24,
+              "description": "Download 3.6.5 bundle from APKMirror: https://www.apkmirror.com/apk/soon-bodywerkz/jumpjumpvpn-fast-secure-vpn/jumpjumpvpn-fast-secure-3-6-5-release/"
             }
           ]
         }
@@ -382,17 +408,19 @@
           "packageName": "app.jumpjumpvpn.jumpjumpvpn",
           "name": "JumpJump VPN",
           "description": null,
-          "apkFileType": "APK",
+          "apkFileType": "APKM",
           "appIconColor": "#2563EB",
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
             {
               "version": "3.6.5",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 365
+              },
               "isExperimental": false,
-              "minSdk": null,
-              "description": "Exact native offsets verified for JumpJump VPN 3.6.5 (arm64-v8a)."
+              "minSdk": 24,
+              "description": "Exact native offsets verified for JumpJump VPN 3.6.5 (arm64-v8a). Download: https://www.apkmirror.com/apk/soon-bodywerkz/jumpjumpvpn-fast-secure-vpn/jumpjumpvpn-fast-secure-3-6-5-release/"
             }
           ]
         }

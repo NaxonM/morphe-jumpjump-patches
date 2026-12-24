@@ -1,3 +1,9 @@
+## [1.3.1](https://github.com/NaxonM/morphe-jumpjump-patches/compare/v1.3.0...v1.3.1) (2026-12-24)
+
+### 🐛 Bug Fixes
+
+* keep original JumpJumpVPN label by default and set APKM metadata with APKMirror link ([d3cd734](https://github.com/NaxonM/morphe-jumpjump-patches/commit/d3cd734281e5bf2a9c5b938d5e24886c1194286c))
+
 ## [1.3.0](https://github.com/NaxonM/morphe-jumpjump-patches/compare/v1.2.2...v1.3.0) (2026-12-24)
 
 ### ✨ New Features

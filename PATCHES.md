@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.3.0** (`main`) · **14 patches** across **1 app** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.3.1** (`main`) · **14 patches** across **1 app** · back to [README](README.md)
 
 ---
 
@@ -13,7 +13,7 @@
 | **Clean Home &amp; Settings UI** | Hides the Home Mail button, Settings SECURITY section, and trims APP to Languages and Versions in libapp.so. Keeps ACCOUNT visible for free login. |
 | **Custom DNS (AdGuard + Cloudflare)** | Sets AdGuard DNS (94.140.14.14) ahead of Cloudflare (1.1.1.1) inside the VPN tunnel and labels the active session "JumpJump MOD". |
 | **Custom app icon** | Replaces legacy, round, and adaptive launcher icons with the custom dark-navy glowing J icon. |
-| **Custom package name** | Renames the app package and launcher label (default: app.jumpjumpvpn.mod / "JumpJump MOD") so it installs side-by-side with the original app, updates provider authorities and internal intent strings, and returns the original package name in libgojni.so for backend compatibility.<br><sub>Options: Package name, App name</sub> |
+| **Custom package name** | Renames the app package (default: app.jumpjumpvpn.mod) so it installs side-by-side with the original app while keeping the original launcher label (JumpJumpVPN) unless customized, updates provider authorities and internal intent strings, and returns the original package name in libgojni.so for backend compatibility.<br><sub>Options: Package name, App name</sub> |
 | **Hide Account section** | Optionally hides the Settings ACCOUNT section in libapp.so. Leave disabled if you want to register or sign in to a free account. |
 | **Hide locked VIP servers** | Filters paid VIP groups (memberLevel &gt; 0) out of the server picker so only the 13 free server groups are shown. |
 | **MOD version label** | Appends "MOD" to the app version reported by PackageInfoPlugin so the Home/Settings corner and Versions row show "3.6.5 MOD". |

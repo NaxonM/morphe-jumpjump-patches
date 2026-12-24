@@ -1,3 +1,9 @@
+## [1.2.2](https://github.com/NaxonM/morphe-jumpjump-patches/compare/v1.2.1...v1.2.2) (2026-12-24)
+
+### 🐛 Bug Fixes
+
+* stop false oops dialog on fresh install, rename patches, redesign MOD pill and bottom sheet ([d5ebf06](https://github.com/NaxonM/morphe-jumpjump-patches/commit/d5ebf061eb66c0c30bf977acf36ef0dcca7ab522))
+
 ## [1.2.1](https://github.com/NaxonM/morphe-jumpjump-patches/compare/v1.2.0...v1.2.1) (2026-12-23)
 
 ### 🐛 Bug Fixes

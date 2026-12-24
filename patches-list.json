@@ -1,64 +1,10 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "patches": [
     {
-      "name": "AdGuard + Cloudflare DNS",
-      "description": "Prepends AdGuard ad-blocking DNS (94.140.14.14) before Cloudflare (1.1.1.1) and sets the VPN session label to JumpJump MOD.",
-      "default": true,
-      "category": null,
-      "compatiblePackages": [
-        {
-          "packageName": "app.jumpjumpvpn.jumpjumpvpn",
-          "name": "JumpJump VPN",
-          "description": null,
-          "apkFileType": "APK",
-          "appIconColor": "#2563EB",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "3.6.5",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Bypass Limits & Unlock Features",
-      "description": "Rewrites API responses to hide VIP/invite/ads/updates, unlocks Split Tunneling, removes runtime & traffic timers, and disables Go/disk loggers.",
-      "default": true,
-      "category": null,
-      "compatiblePackages": [
-        {
-          "packageName": "app.jumpjumpvpn.jumpjumpvpn",
-          "name": "JumpJump VPN",
-          "description": null,
-          "apkFileType": "APK",
-          "appIconColor": "#2563EB",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "3.6.5",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
       "name": "Clean Home & Settings UI",
-      "description": "Patches Flutter AOT libapp.so (3.6.5) to hide the Home Mail button, Settings SECURITY section, and trim APP to Languages + Versions. Keeps ACCOUNT visible so you can sign in.",
+      "description": "Hides the Home Mail button, Settings SECURITY section, and trims APP to Languages and Versions in libapp.so. Keeps ACCOUNT visible for free login.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -84,8 +30,8 @@
       "options": []
     },
     {
-      "name": "Core Cert Spoof & Unlimited Timer",
-      "description": "Spoofs the Play Store cert summary inside libgojni.so, disables the 90-minute runtime cutoff, and stubs native Go telemetry/pprof endpoints.",
+      "name": "Custom DNS (AdGuard + Cloudflare)",
+      "description": "Sets AdGuard DNS (94.140.14.14) ahead of Cloudflare (1.1.1.1) inside the VPN tunnel and labels the active session \"JumpJump MOD\".",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -103,7 +49,7 @@
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
-              "description": "Exact native offsets verified for JumpJump VPN 3.6.5 (arm64-v8a)."
+              "description": null
             }
           ]
         }
@@ -111,8 +57,8 @@
       "options": []
     },
     {
-      "name": "Hide Account Section",
-      "description": "Hides the Settings ACCOUNT section in libapp.so (3.6.5). Disable this if you want to sign in to a free account for cdnPreferredIps.",
+      "name": "Hide Account section",
+      "description": "Optionally hides the Settings ACCOUNT section in libapp.so. Leave disabled if you want to register or sign in to a free account.",
       "default": false,
       "category": null,
       "compatiblePackages": [
@@ -138,8 +84,8 @@
       "options": []
     },
     {
-      "name": "Hide VIP Servers",
-      "description": "Filters unavailable VIP locations (memberLevel > 0) out of the server picker so only free locations are displayed.",
+      "name": "Hide locked VIP servers",
+      "description": "Filters paid VIP groups (memberLevel > 0) out of the server picker so only the 13 free server groups are shown.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -165,8 +111,8 @@
       "options": []
     },
     {
-      "name": "MOD Version Badge",
-      "description": "Appends \" MOD\" to PackageInfoPlugin's versionName so the Home top-right badge and Settings show 3.6.5 MOD.",
+      "name": "MOD version label",
+      "description": "Appends \"MOD\" to the app version reported by PackageInfoPlugin so the Home/Settings corner and Versions row show \"3.6.5 MOD\".",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -192,8 +138,8 @@
       "options": []
     },
     {
-      "name": "Mod Changelog Splash",
-      "description": "Shows a full-screen localized splash screen on launch comparing the patched build with the original JumpJump VPN 3.6.5 app.",
+      "name": "Mod info, changelog & updates",
+      "description": "Shows a concise localized overview of key patch changes on launch, adds a Home-only MOD pill, dynamic launcher shortcuts, and a GitHub Releases update checker that opens Morphe Manager.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -219,8 +165,8 @@
       "options": []
     },
     {
-      "name": "Preset Iran Split Tunneling",
-      "description": "Pre-populates Split Tunneling bypass mode with 21 Iranian banking, telecom, shopping, and utility apps on first launch.",
+      "name": "Preset Iran bypass list",
+      "description": "Sets Split Tunneling to \"Bypass VPN\" mode with 21 Iranian banking, telecom, shopping, and utility apps pre-selected on first launch.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -246,8 +192,8 @@
       "options": []
     },
     {
-      "name": "Quick Settings Tile",
-      "description": "Adds a monochrome J Quick Settings tile (JumpJump MOD) with headless connect/disconnect support even when the app is force-stopped.",
+      "name": "Quick Settings tile",
+      "description": "Adds a monochrome J Quick Settings tile (\"JumpJump MOD\") that reflects real VPN state and connects/disconnects even when the app is closed.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -273,8 +219,8 @@
       "options": []
     },
     {
-      "name": "Remove Ads, Telemetry & Debloat",
-      "description": "Strips ad/billing/analytics components and permissions from AndroidManifest.xml, spoofs device IDs, neutralizes AppMetrica/DataTransport/AgeSignals/PlayIntegrity, and deletes dead ad SDK assets and classes.",
+      "name": "Remove ads & telemetry",
+      "description": "Strips ad, billing, Age Signals, and analytics components/permissions from the manifest, spoofs device IDs, disables AppMetrica/Play Integrity/DataTransport/Firebase collection, and removes dead ad SDK assets and classes (~16 MB smaller).",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -300,8 +246,8 @@
       "options": []
     },
     {
-      "name": "Skip Onboarding",
-      "description": "Pre-populates FlutterSharedPreferences on first launch so the onboarding/consent screens are skipped.",
+      "name": "Skip onboarding screens",
+      "description": "Pre-populates preferences on first launch so language and data-collection consent screens are skipped straight to the Home screen.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -320,6 +266,60 @@
               "isExperimental": false,
               "minSdk": null,
               "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Unlock features & strip prompts",
+      "description": "Rewrites API responses to hide VIP banners, invite prompts, ads, and forced updates; unlocks Split Tunneling; overrides the VPN end-time check; and disables traffic/rating timers and disk loggers. Leaves disconnect detection intact.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "app.jumpjumpvpn.jumpjumpvpn",
+          "name": "JumpJump VPN",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#2563EB",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "3.6.5",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Verify bypass & no timeout",
+      "description": "Returns the original Play Store signing cert summary inside libgojni.so (fixes server upgrade/52004 errors), removes the 90-minute runtime cutoff, and disables native Go telemetry, pprof, and Prometheus endpoints.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "app.jumpjumpvpn.jumpjumpvpn",
+          "name": "JumpJump VPN",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#2563EB",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "3.6.5",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": "Exact native offsets verified for JumpJump VPN 3.6.5 (arm64-v8a)."
             }
           ]
         }

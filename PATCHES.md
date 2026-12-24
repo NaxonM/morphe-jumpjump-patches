@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.2.1** (`main`) · **12 patches** across **1 app** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.2.2** (`main`) · **12 patches** across **1 app** · back to [README](README.md)
 
 ---
 
@@ -10,17 +10,17 @@
 
 | Patch | Details |
 |---|---|
-| **AdGuard + Cloudflare DNS** | Prepends AdGuard ad-blocking DNS (94.140.14.14) before Cloudflare (1.1.1.1) and sets the VPN session label to JumpJump MOD. |
-| **Bypass Limits &amp; Unlock Features** | Rewrites API responses to hide VIP/invite/ads/updates, unlocks Split Tunneling, removes runtime &amp; traffic timers, and disables Go/disk loggers. |
-| **Clean Home &amp; Settings UI** | Patches Flutter AOT libapp.so (3.6.5) to hide the Home Mail button, Settings SECURITY section, and trim APP to Languages + Versions. Keeps ACCOUNT visible so you can sign in. |
-| **Core Cert Spoof &amp; Unlimited Timer** | Spoofs the Play Store cert summary inside libgojni.so, disables the 90-minute runtime cutoff, and stubs native Go telemetry/pprof endpoints. |
-| **Hide Account Section** | Hides the Settings ACCOUNT section in libapp.so (3.6.5). Disable this if you want to sign in to a free account for cdnPreferredIps. |
-| **Hide VIP Servers** | Filters unavailable VIP locations (memberLevel &gt; 0) out of the server picker so only free locations are displayed. |
-| **MOD Version Badge** | Appends " MOD" to PackageInfoPlugin's versionName so the Home top-right badge and Settings show 3.6.5 MOD. |
-| **Mod Changelog Splash** | Shows a full-screen localized splash screen on launch comparing the patched build with the original JumpJump VPN 3.6.5 app. |
-| **Preset Iran Split Tunneling** | Pre-populates Split Tunneling bypass mode with 21 Iranian banking, telecom, shopping, and utility apps on first launch. |
-| **Quick Settings Tile** | Adds a monochrome J Quick Settings tile (JumpJump MOD) with headless connect/disconnect support even when the app is force-stopped. |
-| **Remove Ads, Telemetry &amp; Debloat** | Strips ad/billing/analytics components and permissions from AndroidManifest.xml, spoofs device IDs, neutralizes AppMetrica/DataTransport/AgeSignals/PlayIntegrity, and deletes dead ad SDK assets and classes. |
-| **Skip Onboarding** | Pre-populates FlutterSharedPreferences on first launch so the onboarding/consent screens are skipped. |
+| **Clean Home &amp; Settings UI** | Hides the Home Mail button, Settings SECURITY section, and trims APP to Languages and Versions in libapp.so. Keeps ACCOUNT visible for free login. |
+| **Custom DNS (AdGuard + Cloudflare)** | Sets AdGuard DNS (94.140.14.14) ahead of Cloudflare (1.1.1.1) inside the VPN tunnel and labels the active session "JumpJump MOD". |
+| **Hide Account section** | Optionally hides the Settings ACCOUNT section in libapp.so. Leave disabled if you want to register or sign in to a free account. |
+| **Hide locked VIP servers** | Filters paid VIP groups (memberLevel &gt; 0) out of the server picker so only the 13 free server groups are shown. |
+| **MOD version label** | Appends "MOD" to the app version reported by PackageInfoPlugin so the Home/Settings corner and Versions row show "3.6.5 MOD". |
+| **Mod info, changelog &amp; updates** | Shows a concise localized overview of key patch changes on launch, adds a Home-only MOD pill, dynamic launcher shortcuts, and a GitHub Releases update checker that opens Morphe Manager. |
+| **Preset Iran bypass list** | Sets Split Tunneling to "Bypass VPN" mode with 21 Iranian banking, telecom, shopping, and utility apps pre-selected on first launch. |
+| **Quick Settings tile** | Adds a monochrome J Quick Settings tile ("JumpJump MOD") that reflects real VPN state and connects/disconnects even when the app is closed. |
+| **Remove ads &amp; telemetry** | Strips ad, billing, Age Signals, and analytics components/permissions from the manifest, spoofs device IDs, disables AppMetrica/Play Integrity/DataTransport/Firebase collection, and removes dead ad SDK assets and classes (~16 MB smaller). |
+| **Skip onboarding screens** | Pre-populates preferences on first launch so language and data-collection consent screens are skipped straight to the Home screen. |
+| **Unlock features &amp; strip prompts** | Rewrites API responses to hide VIP banners, invite prompts, ads, and forced updates; unlocks Split Tunneling; overrides the VPN end-time check; and disables traffic/rating timers and disk loggers. Leaves disconnect detection intact. |
+| **Verify bypass &amp; no timeout** | Returns the original Play Store signing cert summary inside libgojni.so (fixes server upgrade/52004 errors), removes the 90-minute runtime cutoff, and disables native Go telemetry, pprof, and Prometheus endpoints. |
 
 ---

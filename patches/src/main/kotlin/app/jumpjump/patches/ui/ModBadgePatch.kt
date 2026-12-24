@@ -14,8 +14,8 @@ private const val STATE_BRIDGE = "$EXTENSION_PACKAGE/VpnStateBridge;"
 
 @Suppress("unused")
 val modBadgePatch = patch(
-    name = "MOD Version Badge",
-    description = "Appends \" MOD\" to PackageInfoPlugin's versionName so the Home top-right badge and Settings show 3.6.5 MOD.",
+    name = "MOD version label",
+    description = "Appends \"MOD\" to the app version reported by PackageInfoPlugin so the Home/Settings corner and Versions row show \"3.6.5 MOD\".",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_JUMPJUMP)

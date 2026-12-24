@@ -12,7 +12,7 @@ private const val SHRINK_STUB_HEX = "60974091004844f9c0035fd6"
 @Suppress("unused")
 val cleanUiPatch = patch(
     name = "Clean Home & Settings UI",
-    description = "Patches Flutter AOT libapp.so (3.6.5) to hide the Home Mail button, Settings SECURITY section, and trim APP to Languages + Versions. Keeps ACCOUNT visible so you can sign in.",
+    description = "Hides the Home Mail button, Settings SECURITY section, and trims APP to Languages and Versions in libapp.so. Keeps ACCOUNT visible for free login.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_JUMPJUMP_365)
@@ -58,8 +58,8 @@ val cleanUiPatch = patch(
 
 @Suppress("unused")
 val hideAccountSectionPatch = patch(
-    name = "Hide Account Section",
-    description = "Hides the Settings ACCOUNT section in libapp.so (3.6.5). Disable this if you want to sign in to a free account for cdnPreferredIps.",
+    name = "Hide Account section",
+    description = "Optionally hides the Settings ACCOUNT section in libapp.so. Leave disabled if you want to register or sign in to a free account.",
     default = false,
 ) {
     compatibleWith(COMPATIBILITY_JUMPJUMP_365)

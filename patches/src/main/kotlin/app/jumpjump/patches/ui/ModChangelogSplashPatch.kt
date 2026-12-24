@@ -14,8 +14,8 @@ private const val SPLASH_HELPER = "$EXTENSION_PACKAGE/ModChangelogSplash;"
 
 @Suppress("unused")
 val modChangelogSplashPatch = patch(
-    name = "Mod Changelog Splash",
-    description = "Shows a full-screen localized splash screen on launch comparing the patched build with the original JumpJump VPN 3.6.5 app.",
+    name = "Mod info, changelog & updates",
+    description = "Shows a concise localized overview of key patch changes on launch, adds a Home-only MOD pill, dynamic launcher shortcuts, and a GitHub Releases update checker that opens Morphe Manager.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_JUMPJUMP)

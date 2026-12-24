@@ -11,8 +11,8 @@ private const val STARTUP_HELPER = "$EXTENSION_PACKAGE/StartupHelper;"
 
 @Suppress("unused")
 val zeroOnboardingPatch = patch(
-    name = "Skip Onboarding",
-    description = "Pre-populates FlutterSharedPreferences on first launch so the onboarding/consent screens are skipped.",
+    name = "Skip onboarding screens",
+    description = "Pre-populates preferences on first launch so language and data-collection consent screens are skipped straight to the Home screen.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_JUMPJUMP)

@@ -11,8 +11,8 @@ private const val REWRITER_CLASS = "$EXTENSION_PACKAGE/ResponseRewriter;"
 
 @Suppress("unused")
 val hideVipServersPatch = patch(
-    name = "Hide VIP Servers",
-    description = "Filters unavailable VIP locations (memberLevel > 0) out of the server picker so only free locations are displayed.",
+    name = "Hide locked VIP servers",
+    description = "Filters paid VIP groups (memberLevel > 0) out of the server picker so only the 13 free server groups are shown.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_JUMPJUMP)

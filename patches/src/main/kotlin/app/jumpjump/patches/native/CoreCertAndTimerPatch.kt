@@ -36,8 +36,8 @@ private val GO_TELEMETRY_STUBS = listOf(
 
 @Suppress("unused")
 val coreCertAndTimerPatch = patch(
-    name = "Core Cert Spoof & Unlimited Timer",
-    description = "Spoofs the Play Store cert summary inside libgojni.so, disables the 90-minute runtime cutoff, and stubs native Go telemetry/pprof endpoints.",
+    name = "Verify bypass & no timeout",
+    description = "Returns the original Play Store signing cert summary inside libgojni.so (fixes server upgrade/52004 errors), removes the 90-minute runtime cutoff, and disables native Go telemetry, pprof, and Prometheus endpoints.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_JUMPJUMP_365)

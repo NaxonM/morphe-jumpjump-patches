@@ -43,8 +43,8 @@ private val TILE_DRAWABLE_XML = """
 
 @Suppress("unused")
 val quickSettingsTilePatch = patch(
-    name = "Quick Settings Tile",
-    description = "Adds a monochrome J Quick Settings tile (JumpJump MOD) with headless connect/disconnect support even when the app is force-stopped.",
+    name = "Quick Settings tile",
+    description = "Adds a monochrome J Quick Settings tile (\"JumpJump MOD\") that reflects real VPN state and connects/disconnects even when the app is closed.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_JUMPJUMP)

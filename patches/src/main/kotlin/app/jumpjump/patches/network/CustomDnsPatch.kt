@@ -15,8 +15,8 @@ private const val VPN_BUILDER_CLASS = "Landroid/net/VpnService\$Builder;"
 
 @Suppress("unused")
 val customDnsPatch = patch(
-    name = "AdGuard + Cloudflare DNS",
-    description = "Prepends AdGuard ad-blocking DNS (94.140.14.14) before Cloudflare (1.1.1.1) and sets the VPN session label to JumpJump MOD.",
+    name = "Custom DNS (AdGuard + Cloudflare)",
+    description = "Sets AdGuard DNS (94.140.14.14) ahead of Cloudflare (1.1.1.1) inside the VPN tunnel and labels the active session \"JumpJump MOD\".",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_JUMPJUMP)

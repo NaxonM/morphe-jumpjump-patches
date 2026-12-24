@@ -14,26 +14,26 @@ Tap the button below or add `https://github.com/NaxonM/morphe-jumpjump-patches` 
 
 ## Highlights
 
-- **Localized Changelog & Update Checker**: Opens a concise 5-card comparison screen (`fa`/`ar` RTL with Android 13+ per-app `LocaleManager` support, `ru`, `tr`, `zh`, `en`) and checks GitHub Releases every 24h using `BuildConfig.PATCH_VERSION` with zero user data sent. When an update is available, tapping the banner opens **Morphe Manager**.
-- **Reopen Anytime**: Tap the **`3.6.5 MOD`** badge on Home or Settings (shows a green dot when a newer patch release is available) or use the dynamic launcher shortcuts (**Mod Info** / **Patch Repo**).
-- **Free Account Kept Intact**: `Hide Account Section` is disabled by default so free registration/login remains available.
+- **Clean Bottom-Sheet Mod Info & Updates**: Opens a concise JumpJump-styled bottom sheet on launch (`fa`/`ar` RTL with Android 13+ per-app `LocaleManager` support, `ru`, `tr`, `zh`, `en`) and checks GitHub Releases every 24h using `BuildConfig.PATCH_VERSION` with zero user data sent. Updates redirect straight to **Morphe Manager**.
+- **Home-Only `MOD` Pill**: Appears solely on the Home screen beside the Split Tunneling icon (detected via `PixelCopy` on `FlutterSurfaceView`), turning green when a newer patch release is available. Dynamic launcher shortcuts (**Mod Info** / **GitHub Repo**) are also available.
+- **No False Fresh-Install Error**: Fixes the `sawEndTimeKey` override bug in `isVpnUnexpectedlyDisconnected` (`XvpnCorePlugin$m1`) that previously triggered a false `"oops / network fluctuations"` dialog on fresh installs.
 
 ## Patches Included (12)
 
 | Patch | Target | Default | Description |
 |---|---|---|---|
-| **Core Cert Spoof & Unlimited Timer** | `3.6.5` (`libgojni.so`) | On | Spoofs the Play Store cert summary inside `(*CertInfo).String()`, disables the 90-minute runtime cutoff (`checkRunTimeRoutine`), and stubs Go telemetry, `pprof`, and Prometheus endpoints. |
-| **Bypass Limits & Unlock Features** | `3.6.5` | On | Rewrites `apiServiceCallApi` / `sendHttpRequest` responses via `ResponseRewriter`, unlocks Split Tunneling, hides VIP/invite/ads/update prompts, removes runtime/traffic timers, and disables Go/disk loggers. |
-| **Remove Ads, Telemetry & Debloat** | `3.6.5` | On | Strips ad/billing/AgeSignals/DataTransport components & permissions from `AndroidManifest.xml`, spoofs device IDs via `SyntheticFingerprint`, neutralizes AppMetrica/DataTransport/AgeSignals/PlayIntegrity, deletes 43 dead ad assets/`libunitycoherencenative.so`, and strips 38,801 dead ad classes (preserving the 6 R8-merged helper classes). |
-| **Skip Onboarding** | `3.6.5` | On | Pre-populates `FlutterSharedPreferences` on first launch to skip onboarding/consent dialogs. |
-| **Preset Iran Split Tunneling** | `3.6.5` | On | Pre-populates `Bypass VPN` mode (`flutter.splitMode = 2`) with 21 Iranian banking, telecom, shopping, and utility packages on first launch. |
-| **AdGuard + Cloudflare DNS** | `3.6.5` | On | Prepends AdGuard ad-blocking DNS (`94.140.14.14`) before Cloudflare (`1.1.1.1`) and sets the VPN session label to `JumpJump MOD`. |
-| **Quick Settings Tile** | `3.6.5` | On | Adds `app.jumpjump.extension.QuickTileService` (`JumpJump MOD`, monochrome `J` vector) with `TRANSPORT_VPN` state detection and headless connect/disconnect even after `am force-stop`. |
-| **MOD Version Badge** | `3.6.5` | On | Appends ` MOD` to `PackageInfoPlugin`'s `versionName` (`3.6.5 MOD` in Home/Settings top-right, `V3.6.5 MOD` in Settings). |
-| **Hide VIP Servers** | `3.6.5` | On | Filters unavailable VIP locations (`memberLevel > 0`) out of `response.bodyContent` server catalog JSON, leaving only the 13 free groups. |
-| **Clean Home & Settings UI** | `3.6.5` (`libapp.so`) | On | Hides Home top-bar Mail button, Settings `SECURITY` section, and trims `APP` to `Languages` + `Versions`. Keeps `ACCOUNT` visible. |
-| **Mod Changelog Splash** | `3.6.5` | On | Concise localized launch splash (`fa`/`ar` RTL, `ru`, `tr`, `zh`, `en`), Morphe Manager update checker, clickable `3.6.5 MOD` badge overlay, `Patch Repo` button, "Don't show again" toggle, and dynamic launcher shortcuts (`Mod Info` / `Patch Repo`). |
-| **Hide Account Section** | `3.6.5` (`libapp.so`) | Off | Optional patch to hide the Settings `ACCOUNT` section. Leave disabled if you want to sign in to a free account. |
+| **Verify bypass & no timeout** | `3.6.5` (`libgojni.so`) | On | Returns the original Play Store signing cert summary inside `libgojni.so` (fixes server upgrade/52004 errors), removes the 90-minute runtime cutoff, and disables native Go telemetry, `pprof`, and Prometheus endpoints. |
+| **Unlock features & strip prompts** | `3.6.5` | On | Rewrites API responses to hide VIP banners, invite prompts, ads, and forced updates; unlocks Split Tunneling; overrides the VPN end-time check strictly in `queryVpnEndTime`; and disables traffic/rating timers and disk loggers. |
+| **Remove ads & telemetry** | `3.6.5` | On | Strips ad, billing, Age Signals, and analytics components/permissions from the manifest, spoofs device IDs, disables AppMetrica/Play Integrity/DataTransport/Firebase collection, and removes dead ad SDK assets and classes (~16 MB smaller). |
+| **Skip onboarding screens** | `3.6.5` | On | Pre-populates preferences on first launch so language and data-collection consent screens are skipped straight to the Home screen. |
+| **Preset Iran bypass list** | `3.6.5` | On | Sets Split Tunneling to `Bypass VPN` mode with 21 Iranian banking, telecom, shopping, and utility apps pre-selected on first launch. |
+| **Custom DNS (AdGuard + Cloudflare)** | `3.6.5` | On | Sets AdGuard DNS (`94.140.14.14`) ahead of Cloudflare (`1.1.1.1`) inside the VPN tunnel and labels the active session `JumpJump MOD`. |
+| **Quick Settings tile** | `3.6.5` | On | Adds a monochrome `J` Quick Settings tile (`JumpJump MOD`) that reflects real VPN state and connects/disconnects even when the app is closed. |
+| **MOD version label** | `3.6.5` | On | Appends `MOD` to the app version reported by `PackageInfoPlugin` so the Home/Settings corner and `Versions` row show `3.6.5 MOD`. |
+| **Hide locked VIP servers** | `3.6.5` | On | Filters paid VIP groups (`memberLevel > 0`) out of the server picker so only the 13 free server groups are shown. |
+| **Clean Home & Settings UI** | `3.6.5` (`libapp.so`) | On | Hides the Home Mail button, Settings `SECURITY` section, and trims `APP` to `Languages` and `Versions`. Keeps `ACCOUNT` visible for free login. |
+| **Mod info, changelog & updates** | `3.6.5` | On | Shows a concise localized bottom-sheet overview of key patch changes on launch, adds a Home-only `MOD` pill, dynamic launcher shortcuts, and a GitHub Releases update checker that opens Morphe Manager. |
+| **Hide Account section** | `3.6.5` (`libapp.so`) | Off | Optionally hides the Settings `ACCOUNT` section in `libapp.so`. Leave disabled if you want to register or sign in to a free account. |
 
 ## Build Locally
 
@@ -45,18 +45,9 @@ Requires JDK 21 and an Android SDK (`local.properties` with `sdk.dir=...`).
 
 Outputs `patches/build/libs/patches-<version>.mpp` and `patches-list.json`, verified with D8 desugaring and AnimalSniffer against Android API 26.
 
-## Patching via Morphe CLI
-
-```powershell
-java -jar morphe-desktop-2.8.0-all.jar patch `
-  -p patches\build\libs\patches-1.1.1.mpp `
-  -o jumpjump-morphe-365.apk `
-  app.jumpjumpvpn.jumpjumpvpn-365-merged.apk
-```
-
 ## Notes
 
-- **Native offset lock**: `Core Cert Spoof & Unlimited Timer` (`libgojni.so`) and `Clean Home & Settings UI` (`libapp.so`) verify exact original bytes before patching and are locked to JumpJump VPN `3.6.5` (`arm64-v8a`).
+- **Native offset lock**: `Verify bypass & no timeout` (`libgojni.so`) and `Clean Home & Settings UI` (`libapp.so`) verify exact original bytes before patching and are locked to JumpJump VPN `3.6.5` (`arm64-v8a`).
 - **Releases**: Managed automatically via `.github/workflows/release.yml` (`semantic-release`), updating `patches-bundle.json`, `patches-list.json`, `PATCHES.md`, and `CHANGELOG.md` on each release.
 
 ## License

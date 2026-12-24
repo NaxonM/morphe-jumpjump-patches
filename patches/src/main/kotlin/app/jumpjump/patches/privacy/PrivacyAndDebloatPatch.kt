@@ -176,8 +176,8 @@ private val DEAD_ASSET_PREFIXES = listOf(
 
 @Suppress("unused")
 val privacyAndDebloatPatch = patch(
-    name = "Remove Ads, Telemetry & Debloat",
-    description = "Strips ad/billing/analytics components and permissions from AndroidManifest.xml, spoofs device IDs, neutralizes AppMetrica/DataTransport/AgeSignals/PlayIntegrity, and deletes dead ad SDK assets and classes.",
+    name = "Remove ads & telemetry",
+    description = "Strips ad, billing, Age Signals, and analytics components/permissions from the manifest, spoofs device IDs, disables AppMetrica/Play Integrity/DataTransport/Firebase collection, and removes dead ad SDK assets and classes (~16 MB smaller).",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_JUMPJUMP)

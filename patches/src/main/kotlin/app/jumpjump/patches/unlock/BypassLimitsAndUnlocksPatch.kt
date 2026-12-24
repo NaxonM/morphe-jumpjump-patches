@@ -35,8 +35,8 @@ private val REWRITTEN_SDK_METHODS = setOf(
 
 @Suppress("unused")
 val bypassLimitsAndUnlocksPatch = patch(
-    name = "Bypass Limits & Unlock Features",
-    description = "Rewrites API responses to hide VIP/invite/ads/updates, unlocks Split Tunneling, removes runtime & traffic timers, and disables Go/disk loggers.",
+    name = "Unlock features & strip prompts",
+    description = "Rewrites API responses to hide VIP banners, invite prompts, ads, and forced updates; unlocks Split Tunneling; overrides the VPN end-time check; and disables traffic/rating timers and disk loggers. Leaves disconnect detection intact.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_JUMPJUMP)
@@ -78,12 +78,19 @@ val bypassLimitsAndUnlocksPatch = patch(
                 }
 
                 // Patch instructions in reverse index order so earlier indices stay valid.
+                val classStrings = insns.mapNotNull { it.stringRefValue() }.toSet()
+                // Only override JJ_xvpn_end_time inside queryVpnEndTime (XvpnCorePlugin$x1).
+                // Overriding it in isVpnUnexpectedlyDisconnected ($m1) clobbers JJ_xvpn_start_time
+                // and triggers the false "oops / network fluctuations" dialog on fresh installs.
+                val isQueryEndTimeMethod = "JJ_xvpn_end_time" in classStrings &&
+                    "JJ_xvpn_start_time" !in classStrings &&
+                    "unknow_abnormal_connected_to_disconnect" !in classStrings
                 var sawEndTimeKey = false
                 val edits = mutableListOf<() -> Unit>()
 
                 for (i in insns.indices) {
                     val insn = insns[i]
-                    if (insn.stringRefValue() == "JJ_xvpn_end_time") {
+                    if (isQueryEndTimeKeyMatch(isQueryEndTimeMethod, insn)) {
                         sawEndTimeKey = true
                     }
 
@@ -107,7 +114,7 @@ val bypassLimitsAndUnlocksPatch = patch(
                         }
                     }
 
-                    // Override MMKV end time
+                    // Override MMKV end time strictly inside queryVpnEndTime
                     if (sawEndTimeKey &&
                         mr.definingClass == "Lcom/tencent/mmkv/MMKV;" &&
                         mr.returnType == "J" &&
@@ -154,7 +161,7 @@ val bypassLimitsAndUnlocksPatch = patch(
         }
 
         check(rewriteHooks >= 2) { "Expected >= 2 response rewrite hooks, got $rewriteHooks" }
-        check(mmkvOverrides >= 1) { "Expected >= 1 MMKV end-time override, got $mmkvOverrides" }
+        check(mmkvOverrides == 1) { "Expected exactly 1 MMKV end-time override in queryVpnEndTime, got $mmkvOverrides" }
         check(remainingHooked) { "Failed to locate xvpn_core remaining timer helper" }
 
         // 2. Patch vpn/service/h
@@ -221,3 +228,8 @@ val bypassLimitsAndUnlocksPatch = patch(
         diskLogMethod.addInstructions(0, "return-void")
     }
 }
+
+private fun isQueryEndTimeKeyMatch(
+    isQueryEndTimeMethod: Boolean,
+    insn: com.android.tools.smali.dexlib2.iface.instruction.Instruction,
+): Boolean = isQueryEndTimeMethod && insn.stringRefValue() == "JJ_xvpn_end_time"

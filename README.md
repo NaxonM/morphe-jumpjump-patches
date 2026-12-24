@@ -18,7 +18,7 @@ Tap the button below or add `https://github.com/NaxonM/morphe-jumpjump-patches` 
 - **Home-Only `MOD` Pill**: Appears solely on the Home screen beside the Split Tunneling icon (detected via `PixelCopy` on `FlutterSurfaceView`), turning green when a newer patch release is available. Dynamic launcher shortcuts (**Mod Info** / **GitHub Repo**) are also available.
 - **No False Fresh-Install Error**: Fixes the `sawEndTimeKey` override bug in `isVpnUnexpectedlyDisconnected` (`XvpnCorePlugin$m1`) that previously triggered a false `"oops / network fluctuations"` dialog on fresh installs.
 
-## Patches Included (12)
+## Patches Included (14)
 
 | Patch | Target | Default | Description |
 |---|---|---|---|
@@ -33,6 +33,8 @@ Tap the button below or add `https://github.com/NaxonM/morphe-jumpjump-patches` 
 | **Hide locked VIP servers** | `3.6.5` | On | Filters paid VIP groups (`memberLevel > 0`) out of the server picker so only the 13 free server groups are shown. |
 | **Clean Home & Settings UI** | `3.6.5` (`libapp.so`) | On | Hides the Home Mail button, Settings `SECURITY` section, and trims `APP` to `Languages` and `Versions`. Keeps `ACCOUNT` visible for free login. |
 | **Mod info, changelog & updates** | `3.6.5` | On | Shows a concise localized bottom-sheet overview of key patch changes on launch, adds a Home-only `MOD` pill, dynamic launcher shortcuts, and a GitHub Releases update checker that opens Morphe Manager. |
+| **Custom package name** | `3.6.5` (`libgojni.so`) | On | Renames the app package and launcher label (default: `app.jumpjumpvpn.mod` / `JumpJump MOD`) for side-by-side install, updates authorities/intents, and returns the original package name in `libgojni.so` for backend compatibility. |
+| **Custom app icon** | `3.6.5` | On | Replaces legacy, round, and adaptive launcher icons with the custom dark-navy glowing `J` icon. |
 | **Hide Account section** | `3.6.5` (`libapp.so`) | Off | Optionally hides the Settings `ACCOUNT` section in `libapp.so`. Leave disabled if you want to register or sign in to a free account. |
 
 ## Build Locally

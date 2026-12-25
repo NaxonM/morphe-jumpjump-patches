@@ -2,8 +2,8 @@ package app.jumpjump.extension;
 
 import android.app.Activity;
 import android.app.Dialog;
-import android.app.LocaleManager;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ShortcutInfo;
@@ -56,19 +56,45 @@ public final class ModChangelogSplash {
     private static final String KEY_HIDE = "hide_splash_v365";
     private static final String BADGE_TAG = "jj_mod_badge_overlay";
 
-    // Palette matched to JumpJump's own dark UI.
-    private static final int COL_SHEET_BG = 0xFF111216;
-    private static final int COL_CARD_BG = 0xFF181A21;
-    private static final int COL_SURFACE_ALT = 0xFF1F222B;
-    private static final int COL_BORDER = 0xFF282C38;
-    private static final int COL_DIVIDER = 0xFF232630;
-    private static final int COL_BRAND = 0xFF5A8DFF;
-    private static final int COL_TEXT_PRIMARY = 0xFFF3F4F6;
-    private static final int COL_TEXT_SECONDARY = 0xFF9CA3AF;
-    private static final int COL_TEXT_MUTED = 0xFF6B7280;
-    private static final int COL_UPDATE_BG = 0xFF10241A;
+    // Palette aligned with the custom glowing J icon & JumpJump dark canvas.
+    private static final int COL_SCRIM = 0xCC05070D;
+    private static final int COL_SHEET_BG = 0xFF0E1118;
+    private static final int COL_SHEET_BORDER = 0xFF1F2636;
+    private static final int COL_HANDLE = 0xFF334155;
+    private static final int COL_HERO_START = 0xFF131C30;
+    private static final int COL_HERO_END = 0xFF0E1422;
+    private static final int COL_HERO_BORDER = 0xFF23304A;
+    private static final int COL_ICON_START = 0xFF4F7CFF;
+    private static final int COL_ICON_END = 0xFF18E0C8;
+    private static final int COL_CARD_BG = 0xFF131722;
+    private static final int COL_CARD_BORDER = 0xFF1F2738;
+    private static final int COL_DIVIDER = 0xFF1C2230;
+    private static final int COL_SURFACE_ALT = 0xFF181D2A;
+    private static final int COL_BORDER = 0xFF273044;
+    private static final int COL_BRAND = 0xFF4F7CFF;
+    private static final int COL_BRAND_END = 0xFF2563EB;
+    private static final int COL_CYAN = 0xFF22D3EE;
+    private static final int COL_CHIP_BG = 0xFF1A2E52;
+    private static final int COL_CHIP_TEXT = 0xFF6EA8FF;
+    private static final int COL_ICON_TILE_BG = 0xFF182238;
+    private static final int COL_ACTION_IDLE_BG = 0xFF1B263B;
+    private static final int COL_PILL_BG = 0xE6131824;
+    private static final int COL_PILL_BORDER = 0xFF2A354D;
+    private static final int COL_TEXT_PRIMARY = 0xFFF1F5F9;
+    private static final int COL_TEXT_SECONDARY = 0xFF8E99AD;
+    private static final int COL_TEXT_MUTED = 0xFF64748B;
+    private static final int COL_UPDATE_BG = 0xFF0E241C;
     private static final int COL_UPDATE_BORDER = 0xFF22C55E;
     private static final int COL_UPDATE_TEXT = 0xFF86EFAC;
+    private static final int COL_UPDATE_BTN_TEXT = 0xFF052E16;
+
+    private static final String[] ROW_GLYPHS = {
+            "\u2713", // check
+            "\u221E", // infinity
+            "\u2605", // star
+            "\u25C6", // tile/diamond
+            "\u21C4", // swap arrows
+    };
 
     private static volatile boolean shownInProcess = false;
     private static WeakReference<Dialog> activeDialogRef = null;
@@ -88,20 +114,23 @@ public final class ModChangelogSplash {
         }
         try {
             registerShortcuts(activity);
-            attachBadgeOverlay(activity);
             if (isShowInfoIntent(activity.getIntent())) {
+                attachBadgeOverlay(activity, true);
                 shownInProcess = true;
                 postDialog(activity, true);
                 return;
             }
             if (shownInProcess) {
+                attachBadgeOverlay(activity, false);
                 return;
             }
             final SharedPreferences prefs = activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
             if (prefs.getBoolean(KEY_HIDE, false)) {
+                attachBadgeOverlay(activity, false);
                 PatchUpdateChecker.checkAndPromptOnLaunch(activity);
                 return;
             }
+            attachBadgeOverlay(activity, true);
             shownInProcess = true;
             postDialog(activity, false);
         } catch (Throwable t) {
@@ -125,7 +154,7 @@ public final class ModChangelogSplash {
         return intent != null && ACTION_SHOW_MOD_INFO.equals(intent.getAction());
     }
 
-    private static void attachBadgeOverlay(final Activity activity) {
+    private static void attachBadgeOverlay(final Activity activity, final boolean willShowSheet) {
         final Window window = activity.getWindow();
         if (window == null) {
             return;
@@ -147,7 +176,7 @@ public final class ModChangelogSplash {
                         return;
                     }
 
-                    // Minimal obsidian capsule pill matching JumpJump's top-bar aesthetic.
+                    // Glass-navy capsule pill shown only on the Home screen.
                     LinearLayout pill = new LinearLayout(activity);
                     pill.setTag(BADGE_TAG);
                     pill.setOrientation(LinearLayout.HORIZONTAL);
@@ -159,15 +188,15 @@ public final class ModChangelogSplash {
                     pill.setAlpha(0f);
                     pill.setPadding(dp(activity, 10), dp(activity, 4), dp(activity, 9), dp(activity, 4));
                     GradientDrawable pillBg = new GradientDrawable();
-                    pillBg.setColor(COL_CARD_BG);
+                    pillBg.setColor(COL_PILL_BG);
                     pillBg.setCornerRadius(dp(activity, 999));
-                    pillBg.setStroke(dp(activity, 1), COL_BORDER);
+                    pillBg.setStroke(dp(activity, 1), COL_PILL_BORDER);
                     pill.setBackground(pillBg);
 
                     TextView label = new TextView(activity);
                     label.setText("MOD");
                     label.setTextColor(COL_TEXT_PRIMARY);
-                    label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
+                    label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f);
                     label.setTypeface(Typeface.DEFAULT_BOLD);
                     label.setLetterSpacing(0.08f);
                     pill.addView(label);
@@ -175,7 +204,7 @@ public final class ModChangelogSplash {
                     View dot = new View(activity);
                     GradientDrawable dotBg = new GradientDrawable();
                     dotBg.setShape(GradientDrawable.OVAL);
-                    dotBg.setColor(COL_BRAND);
+                    dotBg.setColor(COL_CYAN);
                     dot.setBackground(dotBg);
                     LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dp(activity, 6), dp(activity, 6));
                     dotLp.leftMargin = dp(activity, 6);
@@ -200,12 +229,14 @@ public final class ModChangelogSplash {
                     content.addView(pill, lp);
                     pill.bringToFront();
 
-                    PatchUpdateChecker.checkInBackground(activity, false, new PatchUpdateChecker.Callback() {
-                        @Override
-                        public void onResult(boolean hasUpdate, String latestVersion, String releaseUrl, String statusKey) {
-                            updatePillIndicator(activity, hasUpdate);
-                        }
-                    });
+                    if (!willShowSheet) {
+                        PatchUpdateChecker.checkInBackground(activity, false, new PatchUpdateChecker.Callback() {
+                            @Override
+                            public void onResult(boolean hasUpdate, String latestVersion, String releaseUrl, String statusKey) {
+                                updatePillIndicator(activity, hasUpdate);
+                            }
+                        });
+                    }
 
                     scheduleHomeCheck(activity, 900L);
                     scheduleHomeCheck(activity, 2200L);
@@ -384,15 +415,15 @@ public final class ModChangelogSplash {
             if (dot != null) {
                 GradientDrawable bg = new GradientDrawable();
                 bg.setShape(GradientDrawable.OVAL);
-                bg.setColor(hasUpdate ? COL_UPDATE_BORDER : COL_BRAND);
+                bg.setColor(hasUpdate ? COL_UPDATE_BORDER : COL_CYAN);
                 dot.setBackground(bg);
             }
         }
         if (badgePillBgRef != null) {
             GradientDrawable pillBg = badgePillBgRef.get();
             if (pillBg != null) {
-                pillBg.setColor(hasUpdate ? COL_UPDATE_BG : COL_CARD_BG);
-                pillBg.setStroke(dp(ctx, 1), hasUpdate ? COL_UPDATE_BORDER : COL_BORDER);
+                pillBg.setColor(hasUpdate ? COL_UPDATE_BG : COL_PILL_BG);
+                pillBg.setStroke(dp(ctx, 1), hasUpdate ? COL_UPDATE_BORDER : COL_PILL_BORDER);
             }
         }
     }
@@ -526,12 +557,9 @@ public final class ModChangelogSplash {
     private static String currentLang(Context ctx) {
         try {
             if (ctx != null && Build.VERSION.SDK_INT >= 33) {
-                LocaleManager lm = ctx.getSystemService(LocaleManager.class);
-                if (lm != null && !lm.getApplicationLocales().isEmpty()) {
-                    Locale loc = lm.getApplicationLocales().get(0);
-                    if (loc != null && loc.getLanguage() != null) {
-                        return loc.getLanguage().toLowerCase(Locale.US);
-                    }
+                String appLang = Api33LocaleHelper.getAppLanguage(ctx);
+                if (appLang != null) {
+                    return appLang;
                 }
             }
             if (ctx != null) {
@@ -544,6 +572,44 @@ public final class ModChangelogSplash {
         }
         String lang = Locale.getDefault().getLanguage();
         return lang == null ? "en" : lang.toLowerCase(Locale.US);
+    }
+
+    private static final class Api33LocaleHelper {
+        private Api33LocaleHelper() {
+        }
+
+        static String getAppLanguage(Context ctx) {
+            android.app.LocaleManager lm = ctx.getSystemService(android.app.LocaleManager.class);
+            if (lm != null && !lm.getApplicationLocales().isEmpty()) {
+                Locale loc = lm.getApplicationLocales().get(0);
+                if (loc != null && loc.getLanguage() != null) {
+                    return loc.getLanguage().toLowerCase(Locale.US);
+                }
+            }
+            return null;
+        }
+    }
+
+    private static final class MaxHeightScrollView extends ScrollView {
+        private final int maxHeightPx;
+
+        MaxHeightScrollView(Context context, int maxHeightPx) {
+            super(context);
+            this.maxHeightPx = maxHeightPx;
+        }
+
+        @Override
+        protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+            if (maxHeightPx > 0) {
+                int cappedSpec = View.MeasureSpec.makeMeasureSpec(maxHeightPx, View.MeasureSpec.AT_MOST);
+                int origSize = View.MeasureSpec.getSize(heightMeasureSpec);
+                int origMode = View.MeasureSpec.getMode(heightMeasureSpec);
+                if (origMode == View.MeasureSpec.UNSPECIFIED || origSize > maxHeightPx) {
+                    heightMeasureSpec = cappedSpec;
+                }
+            }
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+        }
     }
 
     private static int sysDimen(Context ctx, String name, int fallbackDp) {
@@ -561,26 +627,26 @@ public final class ModChangelogSplash {
                 return;
             }
         }
-        String lang = currentLang(activity);
-        boolean isRtl = "fa".equals(lang) || "ar".equals(lang);
-        LocalizedCopy copy = copyFor(lang);
+        final String lang = currentLang(activity);
+        final boolean isRtl = "fa".equals(lang) || "ar".equals(lang);
+        final LocalizedCopy finalCopy = copyFor(lang);
 
         final Dialog dialog = new Dialog(activity);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setCancelable(true);
         dialog.setCanceledOnTouchOutside(true);
 
-        // Transparent backdrop -> JumpJump-style bottom sheet overlay.
+        // Backdrop scrim
         FrameLayout backdrop = new FrameLayout(activity);
-        backdrop.setBackgroundColor(0xB8000000);
+        backdrop.setBackgroundColor(COL_SCRIM);
         backdrop.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 dialog.dismiss();
-                scheduleHomeCheck(activity, 200L);
             }
         });
 
+        // Sheet container
         LinearLayout sheet = new LinearLayout(activity);
         sheet.setOrientation(LinearLayout.VERTICAL);
         sheet.setClickable(true);
@@ -593,84 +659,134 @@ public final class ModChangelogSplash {
         }
         GradientDrawable sheetBg = new GradientDrawable();
         sheetBg.setColor(COL_SHEET_BG);
-        float r = dp(activity, 24);
+        float r = dp(activity, 28);
         sheetBg.setCornerRadii(new float[]{r, r, r, r, 0f, 0f, 0f, 0f});
-        sheetBg.setStroke(dp(activity, 1), 0xFF20232C);
+        sheetBg.setStroke(dp(activity, 1), COL_SHEET_BORDER);
         sheet.setBackground(sheetBg);
-        int padH = dp(activity, 20);
-        int padBot = Math.max(sysDimen(activity, "navigation_bar_height", 20) + dp(activity, 16), dp(activity, 26));
+        int padH = dp(activity, 18);
+        int padBot = Math.max(sysDimen(activity, "navigation_bar_height", 20) + dp(activity, 14), dp(activity, 24));
         sheet.setPadding(padH, dp(activity, 10), padH, padBot);
 
-        // Subtle drag handle
+        // Drag handle
         View handle = new View(activity);
         GradientDrawable handleBg = new GradientDrawable();
-        handleBg.setColor(0xFF343846);
+        handleBg.setColor(COL_HANDLE);
         handleBg.setCornerRadius(dp(activity, 999));
         handle.setBackground(handleBg);
-        LinearLayout.LayoutParams handleLp = new LinearLayout.LayoutParams(dp(activity, 36), dp(activity, 4));
+        LinearLayout.LayoutParams handleLp = new LinearLayout.LayoutParams(dp(activity, 38), dp(activity, 4));
         handleLp.gravity = Gravity.CENTER_HORIZONTAL;
-        handleLp.bottomMargin = dp(activity, 16);
+        handleLp.bottomMargin = dp(activity, 14);
         sheet.addView(handle, handleLp);
 
-        // Header row: title/meta + circular close button
-        LinearLayout header = new LinearLayout(activity);
-        header.setOrientation(LinearLayout.HORIZONTAL);
-        header.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout.LayoutParams headerLp = new LinearLayout.LayoutParams(
+        // Hero header card
+        LinearLayout heroCard = new LinearLayout(activity);
+        heroCard.setOrientation(LinearLayout.HORIZONTAL);
+        heroCard.setGravity(Gravity.CENTER_VERTICAL);
+        heroCard.setPadding(dp(activity, 14), dp(activity, 14), dp(activity, 14), dp(activity, 14));
+        GradientDrawable heroBg = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{COL_HERO_START, COL_HERO_END}
+        );
+        heroBg.setCornerRadius(dp(activity, 18));
+        heroBg.setStroke(dp(activity, 1), COL_HERO_BORDER);
+        heroCard.setBackground(heroBg);
+        LinearLayout.LayoutParams heroLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        headerLp.bottomMargin = dp(activity, 14);
+        heroLp.bottomMargin = dp(activity, 12);
+
+        TextView iconTile = new TextView(activity);
+        iconTile.setText("J");
+        iconTile.setTextColor(Color.WHITE);
+        iconTile.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+        iconTile.setTypeface(Typeface.DEFAULT_BOLD);
+        iconTile.setGravity(Gravity.CENTER);
+        GradientDrawable iconBg = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{COL_ICON_START, COL_ICON_END}
+        );
+        iconBg.setCornerRadius(dp(activity, 12));
+        iconTile.setBackground(iconBg);
+        heroCard.addView(iconTile, new LinearLayout.LayoutParams(dp(activity, 42), dp(activity, 42)));
 
         LinearLayout titleCol = new LinearLayout(activity);
         titleCol.setOrientation(LinearLayout.VERTICAL);
+        titleCol.setGravity(isRtl ? Gravity.RIGHT : Gravity.LEFT);
         LinearLayout.LayoutParams tcLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        tcLp.setMarginStart(dp(activity, 12));
         tcLp.setMarginEnd(dp(activity, 12));
 
-        TextView title = new TextView(activity);
-        title.setText(copy.title);
-        title.setTextColor(COL_TEXT_PRIMARY);
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
-        title.setTypeface(Typeface.DEFAULT_BOLD);
-        title.setGravity(isRtl ? Gravity.RIGHT : Gravity.LEFT);
-        titleCol.addView(title);
+        LinearLayout titleRow = new LinearLayout(activity);
+        titleRow.setOrientation(LinearLayout.HORIZONTAL);
+        titleRow.setGravity(Gravity.CENTER_VERTICAL);
+        titleRow.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+
+        TextView brandTitle = new TextView(activity);
+        brandTitle.setText("JumpJump");
+        brandTitle.setTextColor(COL_TEXT_PRIMARY);
+        brandTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+        brandTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        titleRow.addView(brandTitle);
+
+        TextView modChip = new TextView(activity);
+        modChip.setText("MOD");
+        modChip.setTextColor(COL_CHIP_TEXT);
+        modChip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
+        modChip.setTypeface(Typeface.DEFAULT_BOLD);
+        modChip.setLetterSpacing(0.06f);
+        modChip.setPadding(dp(activity, 7), dp(activity, 2), dp(activity, 7), dp(activity, 2));
+        GradientDrawable chipBg = new GradientDrawable();
+        chipBg.setColor(COL_CHIP_BG);
+        chipBg.setCornerRadius(dp(activity, 6));
+        modChip.setBackground(chipBg);
+        LinearLayout.LayoutParams chipLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        chipLp.leftMargin = dp(activity, 7);
+        titleRow.addView(modChip, chipLp);
+
+        LinearLayout.LayoutParams trLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        trLp.gravity = isRtl ? Gravity.RIGHT : Gravity.LEFT;
+        titleCol.addView(titleRow, trLp);
 
         TextView subtitle = new TextView(activity);
-        subtitle.setText(copy.subtitle);
+        subtitle.setText(finalCopy.subtitle);
         subtitle.setTextColor(COL_TEXT_SECONDARY);
         subtitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         subtitle.setGravity(isRtl ? Gravity.RIGHT : Gravity.LEFT);
         subtitle.setPadding(0, dp(activity, 2), 0, 0);
         titleCol.addView(subtitle);
 
-        header.addView(titleCol, tcLp);
+        heroCard.addView(titleCol, tcLp);
 
         TextView closeBtn = new TextView(activity);
         closeBtn.setText("\u2715");
         closeBtn.setTextColor(COL_TEXT_SECONDARY);
-        closeBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        closeBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         closeBtn.setGravity(Gravity.CENTER);
+        closeBtn.setContentDescription("Close");
         GradientDrawable closeBg = new GradientDrawable();
         closeBg.setShape(GradientDrawable.OVAL);
         closeBg.setColor(COL_SURFACE_ALT);
+        closeBg.setStroke(dp(activity, 1), COL_BORDER);
         closeBtn.setBackground(closeBg);
         closeBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 dialog.dismiss();
-                scheduleHomeCheck(activity, 200L);
             }
         });
-        header.addView(closeBtn, new LinearLayout.LayoutParams(dp(activity, 34), dp(activity, 34)));
-        sheet.addView(header, headerLp);
+        heroCard.addView(closeBtn, new LinearLayout.LayoutParams(dp(activity, 32), dp(activity, 32)));
+        sheet.addView(heroCard, heroLp);
 
-        // Compact update status row
+        // Live update status capsule
         LinearLayout updateRow = new LinearLayout(activity);
         updateRow.setOrientation(LinearLayout.HORIZONTAL);
         updateRow.setGravity(Gravity.CENTER_VERTICAL);
         updateRow.setPadding(dp(activity, 13), dp(activity, 10), dp(activity, 13), dp(activity, 10));
         final GradientDrawable updateBg = new GradientDrawable();
         updateBg.setColor(COL_CARD_BG);
-        updateBg.setCornerRadius(dp(activity, 12));
-        updateBg.setStroke(dp(activity, 1), COL_BORDER);
+        updateBg.setCornerRadius(dp(activity, 14));
+        updateBg.setStroke(dp(activity, 1), COL_CARD_BORDER);
         updateRow.setBackground(updateBg);
         LinearLayout.LayoutParams updLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -686,23 +802,27 @@ public final class ModChangelogSplash {
         updateRow.addView(updDot, udLp);
 
         final TextView updText = new TextView(activity);
-        updText.setText(copy.checkingUpdate);
+        updText.setText(finalCopy.checkingUpdate);
         updText.setTextColor(COL_TEXT_SECONDARY);
         updText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
         updText.setGravity(isRtl ? Gravity.RIGHT : Gravity.LEFT);
         updateRow.addView(updText, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         final TextView updAction = new TextView(activity);
-        updAction.setText(copy.checkAction);
+        updAction.setText(finalCopy.checkAction);
         updAction.setTextColor(COL_BRAND);
-        updAction.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        updAction.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
         updAction.setTypeface(Typeface.DEFAULT_BOLD);
+        updAction.setPadding(dp(activity, 10), dp(activity, 4), dp(activity, 10), dp(activity, 4));
+        final GradientDrawable updActionBg = new GradientDrawable();
+        updActionBg.setColor(COL_ACTION_IDLE_BG);
+        updActionBg.setCornerRadius(dp(activity, 999));
+        updAction.setBackground(updActionBg);
         LinearLayout.LayoutParams uaLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         uaLp.setMarginStart(dp(activity, 10));
         updateRow.addView(updAction, uaLp);
 
-        final LocalizedCopy finalCopy = copy;
         final String[] updateUrlHolder = new String[]{REPO_URL + "/releases"};
         final boolean[] hasUpdateHolder = new boolean[]{false};
         final PatchUpdateChecker.Callback updateCb = new PatchUpdateChecker.Callback() {
@@ -715,7 +835,8 @@ public final class ModChangelogSplash {
                     updText.setText(finalCopy.updateAvailable.replace("{v}", latestVersion));
                     updText.setTextColor(COL_UPDATE_TEXT);
                     updAction.setText(finalCopy.updateAction);
-                    updAction.setTextColor(COL_UPDATE_BORDER);
+                    updAction.setTextColor(COL_UPDATE_BTN_TEXT);
+                    updActionBg.setColor(COL_UPDATE_BORDER);
                     updDotBg.setColor(COL_UPDATE_BORDER);
                     updateBg.setColor(COL_UPDATE_BG);
                     updateBg.setStroke(dp(activity, 1), COL_UPDATE_BORDER);
@@ -724,17 +845,19 @@ public final class ModChangelogSplash {
                     updText.setTextColor(COL_TEXT_PRIMARY);
                     updAction.setText(finalCopy.checkAction);
                     updAction.setTextColor(COL_BRAND);
+                    updActionBg.setColor(COL_ACTION_IDLE_BG);
                     updDotBg.setColor(COL_BRAND);
                     updateBg.setColor(COL_CARD_BG);
-                    updateBg.setStroke(dp(activity, 1), COL_BORDER);
+                    updateBg.setStroke(dp(activity, 1), COL_CARD_BORDER);
                 } else {
                     updText.setText(finalCopy.updateCheckFailed);
                     updText.setTextColor(COL_TEXT_MUTED);
                     updAction.setText(finalCopy.checkAction);
                     updAction.setTextColor(COL_TEXT_SECONDARY);
+                    updActionBg.setColor(COL_ACTION_IDLE_BG);
                     updDotBg.setColor(COL_TEXT_MUTED);
                     updateBg.setColor(COL_CARD_BG);
-                    updateBg.setStroke(dp(activity, 1), COL_BORDER);
+                    updateBg.setStroke(dp(activity, 1), COL_CARD_BORDER);
                 }
             }
         };
@@ -752,30 +875,50 @@ public final class ModChangelogSplash {
         sheet.addView(updateRow, updLp);
         PatchUpdateChecker.checkInBackground(activity, forced, updateCb);
 
-        // Single clean grouped card with hairline dividers
-        ScrollView scroll = new ScrollView(activity);
+        // Section kicker
+        TextView kicker = new TextView(activity);
+        kicker.setText(finalCopy.kicker);
+        kicker.setTextColor(COL_TEXT_MUTED);
+        kicker.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
+        kicker.setTypeface(Typeface.DEFAULT_BOLD);
+        if (!isRtl) {
+            kicker.setLetterSpacing(0.08f);
+        }
+        kicker.setGravity(isRtl ? Gravity.RIGHT : Gravity.LEFT);
+        kicker.setPadding(dp(activity, 4), 0, dp(activity, 4), 0);
+        LinearLayout.LayoutParams kickerLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        kickerLp.bottomMargin = dp(activity, 6);
+        sheet.addView(kicker, kickerLp);
+
+        // Grouped feature card inside height-capped ScrollView
+        int maxScrollPx = (int) (activity.getResources().getDisplayMetrics().heightPixels * 0.42f);
+        MaxHeightScrollView scroll = new MaxHeightScrollView(activity, maxScrollPx);
         scroll.setVerticalScrollBarEnabled(false);
+        scroll.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
         LinearLayout.LayoutParams scrollLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        scrollLp.bottomMargin = dp(activity, 14);
+        scrollLp.bottomMargin = dp(activity, 12);
 
         LinearLayout groupCard = new LinearLayout(activity);
         groupCard.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable groupBg = new GradientDrawable();
         groupBg.setColor(COL_CARD_BG);
-        groupBg.setCornerRadius(dp(activity, 16));
-        groupBg.setStroke(dp(activity, 1), COL_BORDER);
+        groupBg.setCornerRadius(dp(activity, 18));
+        groupBg.setStroke(dp(activity, 1), COL_CARD_BORDER);
         groupCard.setBackground(groupBg);
 
-        for (int i = 0; i < copy.rows.length; i++) {
-            String[] row = copy.rows[i];
-            groupCard.addView(buildChangeRow(activity, row[0], row[1], isRtl));
-            if (i < copy.rows.length - 1) {
+        for (int i = 0; i < finalCopy.rows.length; i++) {
+            String[] row = finalCopy.rows[i];
+            String glyph = ROW_GLYPHS[i % ROW_GLYPHS.length];
+            int glyphColor = (i % 2 == 0) ? COL_BRAND : COL_CYAN;
+            groupCard.addView(buildChangeRow(activity, glyph, glyphColor, row[0], row[1], isRtl));
+            if (i < finalCopy.rows.length - 1) {
                 View divider = new View(activity);
                 divider.setBackgroundColor(COL_DIVIDER);
                 LinearLayout.LayoutParams divLp = new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 1));
-                divLp.setMarginStart(dp(activity, 30));
+                divLp.setMarginStart(dp(activity, 52));
                 divLp.setMarginEnd(dp(activity, 14));
                 groupCard.addView(divider, divLp);
             }
@@ -783,16 +926,16 @@ public final class ModChangelogSplash {
         scroll.addView(groupCard);
         sheet.addView(scroll, scrollLp);
 
-        // Quiet "don't show on launch" checkbox
+        // Quiet "don't show on launch" preference row
         final CheckBox dontShow = new CheckBox(activity);
-        dontShow.setText(copy.dontShowAgain);
+        dontShow.setText(finalCopy.dontShowAgain);
         dontShow.setChecked(prefs.getBoolean(KEY_HIDE, false));
         dontShow.setTextColor(COL_TEXT_SECONDARY);
         dontShow.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
         dontShow.setButtonTintList(ColorStateList.valueOf(COL_BRAND));
         LinearLayout.LayoutParams cbLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        cbLp.bottomMargin = dp(activity, 12);
+        cbLp.bottomMargin = dp(activity, 10);
         sheet.addView(dontShow, cbLp);
 
         // Bottom actions: GitHub + Done
@@ -802,12 +945,13 @@ public final class ModChangelogSplash {
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 48));
 
         Button repoBtn = new Button(activity);
-        repoBtn.setText(copy.repoLabel);
+        repoBtn.setText(finalCopy.repoLabel);
         repoBtn.setTextColor(COL_TEXT_PRIMARY);
         repoBtn.setAllCaps(false);
         repoBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         repoBtn.setTypeface(Typeface.DEFAULT_BOLD);
         repoBtn.setStateListAnimator(null);
+        repoBtn.setPadding(0, 0, 0, 0);
         GradientDrawable repoBg = new GradientDrawable();
         repoBg.setColor(COL_SURFACE_ALT);
         repoBg.setCornerRadius(dp(activity, 14));
@@ -828,22 +972,23 @@ public final class ModChangelogSplash {
         actions.addView(repoBtn, repoLp);
 
         Button doneBtn = new Button(activity);
-        doneBtn.setText(copy.continueLabel);
+        doneBtn.setText(finalCopy.continueLabel);
         doneBtn.setTextColor(Color.WHITE);
         doneBtn.setAllCaps(false);
         doneBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
         doneBtn.setTypeface(Typeface.DEFAULT_BOLD);
         doneBtn.setStateListAnimator(null);
-        GradientDrawable doneBg = new GradientDrawable();
-        doneBg.setColor(COL_BRAND);
+        doneBtn.setPadding(0, 0, 0, 0);
+        GradientDrawable doneBg = new GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{COL_BRAND, COL_BRAND_END}
+        );
         doneBg.setCornerRadius(dp(activity, 14));
         doneBtn.setBackground(doneBg);
         doneBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                prefs.edit().putBoolean(KEY_HIDE, dontShow.isChecked()).apply();
                 dialog.dismiss();
-                scheduleHomeCheck(activity, 200L);
             }
         });
         LinearLayout.LayoutParams doneLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1.15f);
@@ -855,6 +1000,20 @@ public final class ModChangelogSplash {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM);
         backdrop.addView(sheet, sheetLp);
 
+        dialog.setOnDismissListener(new DialogInterface.OnDismissListener() {
+            @Override
+            public void onDismiss(DialogInterface d) {
+                try {
+                    prefs.edit().putBoolean(KEY_HIDE, dontShow.isChecked()).apply();
+                } catch (Throwable ignored) {
+                }
+                if (activeDialogRef != null && activeDialogRef.get() == d) {
+                    activeDialogRef = null;
+                }
+                scheduleHomeCheck(activity, 200L);
+            }
+        });
+
         dialog.setContentView(backdrop);
         Window dw = dialog.getWindow();
         if (dw != null) {
@@ -863,7 +1022,7 @@ public final class ModChangelogSplash {
             dw.addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN);
         }
 
-        // Subtle slide-up reveal
+        // Slide-up entrance
         sheet.setTranslationY(dp(activity, 48));
         sheet.setAlpha(0f);
         activeDialogRef = new WeakReference<Dialog>(dialog);
@@ -872,21 +1031,27 @@ public final class ModChangelogSplash {
         Log.i("JJ_SPLASH", "Displayed redesigned bottom sheet for lang=" + lang + " forced=" + forced);
     }
 
-    private static View buildChangeRow(Context ctx, String titleText, String descText, boolean isRtl) {
+    private static View buildChangeRow(
+            Context ctx, String glyph, int glyphColor, String titleText, String descText, boolean isRtl
+    ) {
         LinearLayout row = new LinearLayout(ctx);
         row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.TOP);
-        row.setPadding(dp(ctx, 14), dp(ctx, 12), dp(ctx, 14), dp(ctx, 12));
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(ctx, 13), dp(ctx, 11), dp(ctx, 14), dp(ctx, 11));
 
-        View dot = new View(ctx);
-        GradientDrawable dotBg = new GradientDrawable();
-        dotBg.setShape(GradientDrawable.OVAL);
-        dotBg.setColor(COL_BRAND);
-        dot.setBackground(dotBg);
-        LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dp(ctx, 6), dp(ctx, 6));
-        dotLp.topMargin = dp(ctx, 7);
-        dotLp.setMarginEnd(dp(ctx, 10));
-        row.addView(dot, dotLp);
+        TextView tile = new TextView(ctx);
+        tile.setText(glyph);
+        tile.setTextColor(glyphColor);
+        tile.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+        tile.setTypeface(Typeface.DEFAULT_BOLD);
+        tile.setGravity(Gravity.CENTER);
+        GradientDrawable tileBg = new GradientDrawable();
+        tileBg.setColor(COL_ICON_TILE_BG);
+        tileBg.setCornerRadius(dp(ctx, 9));
+        tile.setBackground(tileBg);
+        LinearLayout.LayoutParams tileLp = new LinearLayout.LayoutParams(dp(ctx, 28), dp(ctx, 28));
+        tileLp.setMarginEnd(dp(ctx, 11));
+        row.addView(tile, tileLp);
 
         LinearLayout textCol = new LinearLayout(ctx);
         textCol.setOrientation(LinearLayout.VERTICAL);
@@ -903,7 +1068,8 @@ public final class ModChangelogSplash {
         TextView d = new TextView(ctx);
         d.setText(descText);
         d.setTextColor(COL_TEXT_SECONDARY);
-        d.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        d.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.8f);
+        d.setLineSpacing(0f, 1.15f);
         d.setGravity(align);
         d.setPadding(0, dp(ctx, 2), 0, 0);
         textCol.addView(d);
@@ -918,8 +1084,8 @@ public final class ModChangelogSplash {
     }
 
     private static final class LocalizedCopy {
-        final String title;
         final String subtitle;
+        final String kicker;
         final String checkingUpdate;
         final String upToDate;
         final String updateAvailable;
@@ -932,13 +1098,13 @@ public final class ModChangelogSplash {
         final String[][] rows;
 
         LocalizedCopy(
-                String title, String subtitle,
+                String subtitle, String kicker,
                 String checkingUpdate, String upToDate, String updateAvailable, String updateCheckFailed,
                 String checkAction, String updateAction,
                 String dontShowAgain, String repoLabel, String continueLabel, String[][] rows
         ) {
-            this.title = title;
             this.subtitle = subtitle;
+            this.kicker = kicker;
             this.checkingUpdate = checkingUpdate;
             this.upToDate = upToDate;
             this.updateAvailable = updateAvailable;
@@ -955,8 +1121,8 @@ public final class ModChangelogSplash {
     private static LocalizedCopy copyFor(String lang) {
         if ("fa".equals(lang)) {
             return new LocalizedCopy(
-                    "JumpJump MOD",
                     "نسخه 3.6.5  •  پچ v" + PatchUpdateChecker.PATCH_VERSION,
+                    "تغییرات این نسخه",
                     "در حال بررسی نسخه جدید...",
                     "به‌روز هستید (v" + PatchUpdateChecker.PATCH_VERSION + ")",
                     "نسخه جدید v{v} در Morphe آماده است",
@@ -977,8 +1143,8 @@ public final class ModChangelogSplash {
         }
         if ("ar".equals(lang)) {
             return new LocalizedCopy(
-                    "JumpJump MOD",
                     "الإصدار 3.6.5  •  الباتش v" + PatchUpdateChecker.PATCH_VERSION,
+                    "أبرز التعديلات",
                     "جاري التحقق من التحديثات...",
                     "أنت على أحدث إصدار (v" + PatchUpdateChecker.PATCH_VERSION + ")",
                     "يتوفر تحديث v{v} عبر Morphe",
@@ -999,8 +1165,8 @@ public final class ModChangelogSplash {
         }
         if ("ru".equals(lang)) {
             return new LocalizedCopy(
-                    "JumpJump MOD",
                     "3.6.5  •  Патч v" + PatchUpdateChecker.PATCH_VERSION,
+                    "ЧТО ИЗМЕНЕНО",
                     "Проверка обновлений...",
                     "Актуальная версия (v" + PatchUpdateChecker.PATCH_VERSION + ")",
                     "Доступно v{v} в Morphe",
@@ -1021,8 +1187,8 @@ public final class ModChangelogSplash {
         }
         if ("tr".equals(lang)) {
             return new LocalizedCopy(
-                    "JumpJump MOD",
                     "3.6.5  •  Yama v" + PatchUpdateChecker.PATCH_VERSION,
+                    "NELER DEĞİŞTİ",
                     "Güncellemeler kontrol ediliyor...",
                     "Güncel sürüm (v" + PatchUpdateChecker.PATCH_VERSION + ")",
                     "Morphe'da v{v} mevcut",
@@ -1043,8 +1209,8 @@ public final class ModChangelogSplash {
         }
         if ("zh".equals(lang)) {
             return new LocalizedCopy(
-                    "JumpJump MOD",
                     "3.6.5  •  补丁 v" + PatchUpdateChecker.PATCH_VERSION,
+                    "主要改进",
                     "正在检查更新...",
                     "已是最新版本 (v" + PatchUpdateChecker.PATCH_VERSION + ")",
                     "Morphe 有新版本 v{v}",
@@ -1064,8 +1230,8 @@ public final class ModChangelogSplash {
             );
         }
         return new LocalizedCopy(
-                "JumpJump MOD",
                 "v3.6.5  •  Patch v" + PatchUpdateChecker.PATCH_VERSION,
+                "WHAT'S INCLUDED",
                 "Checking for updates...",
                 "Up to date (v" + PatchUpdateChecker.PATCH_VERSION + ")",
                 "v{v} ready in Morphe Manager",

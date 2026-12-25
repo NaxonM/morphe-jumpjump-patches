@@ -371,7 +371,7 @@
     },
     {
       "name": "Remove ads & telemetry",
-      "description": "Strips ad, billing, Age Signals, and analytics components/permissions from the manifest, spoofs device IDs, disables AppMetrica/Play Integrity/DataTransport/Firebase/Tencent Beacon collection, and removes dead ad SDK assets, drawables, native libs, and classes (~23 MB smaller).",
+      "description": "Strips ad, billing, Age Signals, and analytics components/permissions from the manifest, spoofs device IDs, disables AppMetrica/Play Integrity/DataTransport/Firebase/Tencent Beacon collection, and removes dead ad/media/billing SDK assets, drawables, native libs, and 57.9k+ classes (~32 MB total APK reduction with Iran rules).",
       "default": true,
       "category": null,
       "compatiblePackages": [

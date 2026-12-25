@@ -2,6 +2,7 @@ package app.jumpjump.patches.privacy
 
 import app.jumpjump.patches.shared.Constants.COMPATIBILITY_JUMPJUMP
 import app.jumpjump.patches.shared.Constants.EXTENSION_PACKAGE
+import app.jumpjump.patches.shared.hexToBytes
 import app.jumpjump.patches.shared.methodRef
 import app.jumpjump.patches.shared.stringRefValue
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
@@ -14,6 +15,7 @@ import app.morphe.patcher.patch.listApkEntries
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.removeClasses
+import app.morphe.patcher.patch.resourceFile
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
@@ -93,6 +95,7 @@ private val STUB_PLUGIN_CLASSES = listOf(
     "Lcom/yandex/mobile/ads/flutter/YandexMobileAdsPlugin;",
     "Lab/d;",
     "Lw0/a;",
+    "Ll1/l;", // FlutterPagPlugin (zero .pag assets in APK; removes libpag.so + libffavc.so)
 )
 
 private val APPMETRICA_VOID_METHODS = setOf(
@@ -146,6 +149,13 @@ private val DEAD_CLASS_PREFIXES = listOf(
     "Lcom/google/android/gms/ads/",
     "Lcom/google/ads/",
     "Lcom/google/android/ads/",
+    "Lcom/iab/omid/",
+    "Landroidx/privacysandbox/ads/",
+    "Lorg/apache/tika/",
+    "Lio/ktor/",
+    "Lorg/libpag/",
+    "Lok/e;",
+    "Lok/e$",
 )
 
 // 6 R8-merged helper classes residing inside deleted ad SDK packages that core/VPN code still calls.
@@ -172,12 +182,27 @@ private val DEAD_ASSET_PREFIXES = listOf(
     "assets/network_debug_",
     "assets/rv_binddatas.xml",
     "lib/arm64-v8a/libunitycoherencenative.so",
+    "lib/arm64-v8a/libpag.so",
+    "lib/arm64-v8a/libffavc.so",
+)
+
+private val DEAD_AD_RES_PREFIXES = listOf(
+    "secmtp_", "mbridge_", "bigo_", "com_facebook_", "moloco_",
+    "ia_", "fyb_", "inmobi_", "omsdk_", "apnxt_", "monetization_",
+    "yandex_", "div_", "vungle_", "unity_", "ironsource_",
+    "bidmachine_", "startapp_", "sdm_",
+)
+
+// Valid 1x1 transparent RGBA PNG (67 bytes) to stub dead ad drawables while keeping resources.arsc valid.
+private val TINY_PNG_BYTES = hexToBytes(
+    "89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c489" +
+        "0000000d4944415478da6364f8cf500f00038601805a347d6b0000000049454e44ae426082"
 )
 
 @Suppress("unused")
 val privacyAndDebloatPatch = patch(
     name = "Remove ads & telemetry",
-    description = "Strips ad, billing, Age Signals, and analytics components/permissions from the manifest, spoofs device IDs, disables AppMetrica/Play Integrity/DataTransport/Firebase collection, and removes dead ad SDK assets and classes (~16 MB smaller).",
+    description = "Strips ad, billing, Age Signals, and analytics components/permissions from the manifest, spoofs device IDs, disables AppMetrica/Play Integrity/DataTransport/Firebase/Tencent Beacon collection, and removes dead ad SDK assets, drawables, native libs, and classes (~23 MB smaller).",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_JUMPJUMP)
@@ -560,11 +585,22 @@ private fun patchThirdPartyTelemetry() {
 }
 
 private fun debloatAssetsAndClasses() {
-    // 1. Delete dead ad SDK assets and unused native lib
+    // 1. Delete dead ad SDK assets & unused native libs, and stub dead ad PNG/JS resources
     val allEntries = listApkEntries()
     for (entry in allEntries) {
         if (DEAD_ASSET_PREFIXES.any { entry.startsWith(it) }) {
             deleteResource(entry)
+            continue
+        }
+        if (entry.startsWith("res/drawable") || entry.startsWith("res/raw")) {
+            val fileName = entry.substringAfterLast('/')
+            if (DEAD_AD_RES_PREFIXES.any { fileName.startsWith(it) }) {
+                if (fileName.endsWith(".png") && !fileName.endsWith(".9.png")) {
+                    resourceFile(entry, copy = false).writeBytes(TINY_PNG_BYTES)
+                } else if (fileName.endsWith(".js")) {
+                    resourceFile(entry, copy = false).writeBytes(ByteArray(0))
+                }
+            }
         }
     }
 

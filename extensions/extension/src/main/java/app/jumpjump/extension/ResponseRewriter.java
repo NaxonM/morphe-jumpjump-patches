@@ -37,6 +37,12 @@ public final class ResponseRewriter {
         for (String[] pair : REPLACEMENTS) {
             out = out.replace(pair[0], pair[1]);
         }
+        if (out.contains("\"groups\"")) {
+            try {
+                StartupProgressHud.onCatalogLoaded();
+            } catch (Throwable ignored) {
+            }
+        }
         if (hideVipServers && out.contains("groups") && out.contains("memberLevel")) {
             out = filterOutVipServers(out);
         }

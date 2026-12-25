@@ -1,3 +1,9 @@
+## [1.4.0](https://github.com/NaxonM/morphe-jumpjump-patches/compare/v1.3.1...v1.4.0) (2026-12-25)
+
+### ✨ New Features
+
+* redesign Mod Info bottom sheet, harden Android 12 locale check, and fix HideVipServers dependency ([72413bd](https://github.com/NaxonM/morphe-jumpjump-patches/commit/72413bd4cd09d5cfa1fb0d88595468d67fb2d142))
+
 ## [1.3.1](https://github.com/NaxonM/morphe-jumpjump-patches/compare/v1.3.0...v1.3.1) (2026-12-24)
 
 ### 🐛 Bug Fixes

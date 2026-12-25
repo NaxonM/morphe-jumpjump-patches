@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.4.0** (`main`) · **14 patches** across **1 app** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.5.0** (`main`) · **14 patches** across **1 app** · back to [README](README.md)
 
 ---
 
@@ -17,10 +17,10 @@
 | **Hide Account section** | Optionally hides the Settings ACCOUNT section in libapp.so. Leave disabled if you want to register or sign in to a free account. |
 | **Hide locked VIP servers** | Filters paid VIP groups (memberLevel &gt; 0) out of the server picker so only the 13 free server groups are shown. |
 | **MOD version label** | Appends "MOD" to the app version reported by PackageInfoPlugin so the Home/Settings corner and Versions row show "3.6.5 MOD". |
-| **Mod info, changelog &amp; updates** | Shows a concise localized overview of key patch changes on launch, adds a Home-only MOD pill, dynamic launcher shortcuts, and a GitHub Releases update checker that opens Morphe Manager. |
+| **Mod info, changelog &amp; updates** | Shows a redesigned Bento Mod Info sheet on launch, adds a live startup stage HUD while the engine boots, a Home-only MOD pill, dynamic launcher shortcuts, and a GitHub Releases update checker that opens Morphe Manager. |
 | **Preset Iran bypass list** | Sets Split Tunneling to "Bypass VPN" mode with 21 Iranian banking, telecom, shopping, and utility apps pre-selected on first launch. |
 | **Quick Settings tile** | Adds a monochrome J Quick Settings tile ("JumpJump MOD") that reflects real VPN state and connects/disconnects even when the app is closed. |
-| **Remove ads &amp; telemetry** | Strips ad, billing, Age Signals, and analytics components/permissions from the manifest, spoofs device IDs, disables AppMetrica/Play Integrity/DataTransport/Firebase collection, and removes dead ad SDK assets and classes (~16 MB smaller). |
+| **Remove ads &amp; telemetry** | Strips ad, billing, Age Signals, and analytics components/permissions from the manifest, spoofs device IDs, disables AppMetrica/Play Integrity/DataTransport/Firebase/Tencent Beacon collection, and removes dead ad SDK assets, drawables, native libs, and classes (~23 MB smaller). |
 | **Skip onboarding screens** | Pre-populates preferences on first launch so language and data-collection consent screens are skipped straight to the Home screen. |
 | **Unlock features &amp; strip prompts** | Rewrites API responses to hide VIP banners, invite prompts, ads, and forced updates; unlocks Split Tunneling; overrides the VPN end-time check; and disables traffic/rating timers and disk loggers. Leaves disconnect detection intact. |
 | **Verify bypass &amp; no timeout** | Returns the original Play Store signing cert summary inside libgojni.so (fixes server upgrade/52004 errors), removes the 90-minute runtime cutoff, and disables native Go telemetry, pprof, and Prometheus endpoints. |

@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "patches": [
     {
       "name": "Clean Home & Settings UI",
@@ -226,7 +226,7 @@
     },
     {
       "name": "Mod info, changelog & updates",
-      "description": "Shows a concise localized overview of key patch changes on launch, adds a Home-only MOD pill, dynamic launcher shortcuts, and a GitHub Releases update checker that opens Morphe Manager.",
+      "description": "Shows a redesigned Bento Mod Info sheet on launch, adds a live startup stage HUD while the engine boots, a Home-only MOD pill, dynamic launcher shortcuts, and a GitHub Releases update checker that opens Morphe Manager.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -313,7 +313,7 @@
     },
     {
       "name": "Remove ads & telemetry",
-      "description": "Strips ad, billing, Age Signals, and analytics components/permissions from the manifest, spoofs device IDs, disables AppMetrica/Play Integrity/DataTransport/Firebase collection, and removes dead ad SDK assets and classes (~16 MB smaller).",
+      "description": "Strips ad, billing, Age Signals, and analytics components/permissions from the manifest, spoofs device IDs, disables AppMetrica/Play Integrity/DataTransport/Firebase/Tencent Beacon collection, and removes dead ad SDK assets, drawables, native libs, and classes (~23 MB smaller).",
       "default": true,
       "category": null,
       "compatiblePackages": [

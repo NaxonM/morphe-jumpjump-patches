@@ -1,3 +1,9 @@
+## [1.5.0](https://github.com/NaxonM/morphe-jumpjump-patches/compare/v1.4.0...v1.5.0) (2026-12-25)
+
+### ✨ New Features
+
+* deepen APK debloat (-23 MB), add live startup stage HUD, and redesign Mod Info Bento sheet ([7cf262a](https://github.com/NaxonM/morphe-jumpjump-patches/commit/7cf262acb76cc6064f6622d8e45c16d45a05461f))
+
 ## [1.4.0](https://github.com/NaxonM/morphe-jumpjump-patches/compare/v1.3.1...v1.4.0) (2026-12-25)
 
 ### ✨ New Features

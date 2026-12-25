@@ -53,42 +53,29 @@ public final class ModChangelogSplash {
     private static final String KEY_HIDE = "hide_splash_v365";
     private static final String BADGE_TAG = "jj_mod_badge_overlay";
 
-    // Ground-up Bento-Editorial dark palette
-    private static final int COL_SCRIM = 0xD406080E;
-    private static final int COL_SHEET_BG = 0xFF10131B;
-    private static final int COL_SHEET_BORDER = 0xFF242C3D;
-    private static final int COL_HANDLE = 0xFF334155;
-    private static final int COL_TILE_BG = 0xFF161B26;
-    private static final int COL_TILE_BORDER = 0xFF222B3D;
-    private static final int COL_STRIP_BG = 0xFF141923;
-    private static final int COL_STRIP_BORDER = 0xFF1F2738;
-    private static final int COL_SURFACE_ALT = 0xFF181E2B;
-    private static final int COL_BORDER = 0xFF283347;
+    // JumpJump-native centered modal palette
+    private static final int COL_SCRIM = 0xCC06080D;
+    private static final int COL_DIALOG_BG = 0xFF14161D;
+    private static final int COL_DIALOG_BORDER = 0xFF242834;
+    private static final int COL_DIVIDER = 0xFF1E222D;
+    private static final int COL_SURFACE_ALT = 0xFF1C202B;
+    private static final int COL_BORDER = 0xFF2B3140;
     private static final int COL_PILL_BG = 0xE6131824;
     private static final int COL_PILL_BORDER = 0xFF2A354D;
 
-    private static final int COL_TEXT_PRIMARY = 0xFFF8FAFC;
-    private static final int COL_TEXT_SECONDARY = 0xFF94A3B8;
-    private static final int COL_TEXT_MUTED = 0xFF7B879B;
+    private static final int COL_TEXT_PRIMARY = 0xFFF4F6FA;
+    private static final int COL_TEXT_SECONDARY = 0xFF939CAE;
+    private static final int COL_TEXT_MUTED = 0xFF6B7385;
 
-    private static final int COL_METRIC_CYAN = 0xFF38BDF8;
-    private static final int COL_METRIC_BLUE = 0xFF60A5FA;
-    private static final int COL_METRIC_EMERALD = 0xFF34D399;
-    private static final int COL_METRIC_INDIGO = 0xFF818CF8;
-
-    private static final int COL_CTA_START = 0xFF3B82F6;
-    private static final int COL_CTA_END = 0xFF0EA5E9;
-
-    private static final int COL_STATUS_IDLE_BG = 0xFF1A2130;
-    private static final int COL_STATUS_OK_BG = 0xFF13222E;
-    private static final int COL_STATUS_OK_BORDER = 0xFF1E3A52;
-    private static final int COL_STATUS_UPD_BG = 0xFF102A1E;
-    private static final int COL_STATUS_UPD_BORDER = 0xFF22C55E;
-    private static final int COL_STATUS_UPD_TEXT = 0xFF4ADE80;
-    private static final int COL_TOGGLE_ON_BG = 0xFF163052;
-    private static final int COL_TOGGLE_ON_BORDER = 0xFF3B82F6;
-    private static final int COL_TOGGLE_OFF_BG = 0xFF1C2230;
-    private static final int COL_TOGGLE_OFF_BORDER = 0xFF2C3548;
+    private static final int COL_BRAND = 0xFF4F7CFF;
+    private static final int COL_CYAN = 0xFF22D3EE;
+    private static final int COL_UPDATE_BG = 0xFF102A1E;
+    private static final int COL_UPDATE_BORDER = 0xFF22C55E;
+    private static final int COL_UPDATE_TEXT = 0xFF4ADE80;
+    private static final int COL_TOGGLE_ON_BG = 0xFF1A2D50;
+    private static final int COL_TOGGLE_ON_BORDER = 0xFF4F7CFF;
+    private static final int COL_TOGGLE_OFF_BG = 0xFF1D212C;
+    private static final int COL_TOGGLE_OFF_BORDER = 0xFF2D3343;
 
     private static volatile boolean shownInProcess = false;
     private static WeakReference<Dialog> activeDialogRef = null;
@@ -148,7 +135,7 @@ public final class ModChangelogSplash {
         return intent != null && ACTION_SHOW_MOD_INFO.equals(intent.getAction());
     }
 
-    private static void attachBadgeOverlay(final Activity activity, final boolean willShowSheet) {
+    private static void attachBadgeOverlay(final Activity activity, final boolean willShowDialog) {
         final Window window = activity.getWindow();
         if (window == null) {
             return;
@@ -197,7 +184,7 @@ public final class ModChangelogSplash {
                     View dot = new View(activity);
                     GradientDrawable dotBg = new GradientDrawable();
                     dotBg.setShape(GradientDrawable.OVAL);
-                    dotBg.setColor(COL_METRIC_CYAN);
+                    dotBg.setColor(COL_CYAN);
                     dot.setBackground(dotBg);
                     LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dp(activity, 6), dp(activity, 6));
                     dotLp.leftMargin = dp(activity, 6);
@@ -222,7 +209,7 @@ public final class ModChangelogSplash {
                     content.addView(pill, lp);
                     pill.bringToFront();
 
-                    if (!willShowSheet) {
+                    if (!willShowDialog) {
                         PatchUpdateChecker.checkInBackground(activity, false, new PatchUpdateChecker.Callback() {
                             @Override
                             public void onResult(boolean hasUpdate, String latestVersion, String releaseUrl, String statusKey) {
@@ -252,7 +239,6 @@ public final class ModChangelogSplash {
     private static void scheduleHomeCheck(final Activity activity, long delayMs) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
             setBadgePillVisible(true);
-            StartupProgressHud.markHomeReached();
             return;
         }
         if (pendingCheckRunnable != null) {
@@ -344,9 +330,6 @@ public final class ModChangelogSplash {
                             Log.i("JJ_SPLASH", "Home check: onHome=" + onHome
                                     + " upperDark=" + uRatio + " logoBlue=" + lRatio + " lowerDark=" + dRatio);
                         }
-                        if (onHome) {
-                            StartupProgressHud.markHomeReached();
-                        }
                         setBadgePillVisible(onHome);
                     } finally {
                         bmp.recycle();
@@ -412,15 +395,15 @@ public final class ModChangelogSplash {
             if (dot != null) {
                 GradientDrawable bg = new GradientDrawable();
                 bg.setShape(GradientDrawable.OVAL);
-                bg.setColor(hasUpdate ? COL_STATUS_UPD_BORDER : COL_METRIC_CYAN);
+                bg.setColor(hasUpdate ? COL_UPDATE_BORDER : COL_CYAN);
                 dot.setBackground(bg);
             }
         }
         if (badgePillBgRef != null) {
             GradientDrawable pillBg = badgePillBgRef.get();
             if (pillBg != null) {
-                pillBg.setColor(hasUpdate ? COL_STATUS_UPD_BG : COL_PILL_BG);
-                pillBg.setStroke(dp(ctx, 1), hasUpdate ? COL_STATUS_UPD_BORDER : COL_PILL_BORDER);
+                pillBg.setColor(hasUpdate ? COL_UPDATE_BG : COL_PILL_BG);
+                pillBg.setStroke(dp(ctx, 1), hasUpdate ? COL_UPDATE_BORDER : COL_PILL_BORDER);
             }
         }
     }
@@ -508,7 +491,7 @@ public final class ModChangelogSplash {
                     }
                     showDialog(activity, prefs, forced);
                 } catch (Throwable t) {
-                    Log.e("JJ_SPLASH", "Failed to show Bento sheet", t);
+                    Log.e("JJ_SPLASH", "Failed to show centered Mod Info dialog", t);
                 }
             }
         }, forced ? 80L : 280L);
@@ -621,80 +604,79 @@ public final class ModChangelogSplash {
             }
         });
 
-        // Floating Bento-Editorial card sheet (rounded all 4 corners, inset margins)
-        LinearLayout card = new LinearLayout(activity);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setClickable(true);
+        // Centered modal dialog (no fake drag handle, no nested boxes)
+        LinearLayout modal = new LinearLayout(activity);
+        modal.setOrientation(LinearLayout.VERTICAL);
+        modal.setClickable(true);
         if (isRtl) {
-            card.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-            card.setTextDirection(View.TEXT_DIRECTION_RTL);
+            modal.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+            modal.setTextDirection(View.TEXT_DIRECTION_RTL);
         } else {
-            card.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-            card.setTextDirection(View.TEXT_DIRECTION_LTR);
+            modal.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+            modal.setTextDirection(View.TEXT_DIRECTION_LTR);
         }
-        GradientDrawable cardBg = new GradientDrawable();
-        cardBg.setColor(COL_SHEET_BG);
-        cardBg.setCornerRadius(dp(activity, 28));
-        cardBg.setStroke(dp(activity, 1), COL_SHEET_BORDER);
-        card.setBackground(cardBg);
-        card.setPadding(dp(activity, 18), dp(activity, 10), dp(activity, 18), dp(activity, 18));
+        GradientDrawable modalBg = new GradientDrawable();
+        modalBg.setColor(COL_DIALOG_BG);
+        modalBg.setCornerRadius(dp(activity, 24));
+        modalBg.setStroke(dp(activity, 1), COL_DIALOG_BORDER);
+        modal.setBackground(modalBg);
+        modal.setPadding(dp(activity, 20), dp(activity, 20), dp(activity, 20), dp(activity, 18));
 
-        // Top subtle handle
-        View handle = new View(activity);
-        GradientDrawable handleBg = new GradientDrawable();
-        handleBg.setColor(COL_HANDLE);
-        handleBg.setCornerRadius(dp(activity, 999));
-        handle.setBackground(handleBg);
-        LinearLayout.LayoutParams handleLp = new LinearLayout.LayoutParams(dp(activity, 32), dp(activity, 4));
-        handleLp.gravity = Gravity.CENTER_HORIZONTAL;
-        handleLp.bottomMargin = dp(activity, 16);
-        card.addView(handle, handleLp);
+        // Top row: brand accent dot + JumpJump + close button
+        LinearLayout topRow = new LinearLayout(activity);
+        topRow.setOrientation(LinearLayout.HORIZONTAL);
+        topRow.setGravity(Gravity.CENTER_VERTICAL);
 
-        // Open typographic header + inline interactive Update Pill
-        LinearLayout header = new LinearLayout(activity);
-        header.setOrientation(LinearLayout.HORIZONTAL);
-        header.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout.LayoutParams headerLp = new LinearLayout.LayoutParams(
+        View accentDot = new View(activity);
+        GradientDrawable dotBg = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{COL_BRAND, COL_CYAN}
+        );
+        dotBg.setShape(GradientDrawable.OVAL);
+        accentDot.setBackground(dotBg);
+        LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dp(activity, 10), dp(activity, 10));
+        dotLp.setMarginEnd(dp(activity, 9));
+        topRow.addView(accentDot, dotLp);
+
+        TextView title = new TextView(activity);
+        title.setText("JumpJump");
+        title.setTextColor(COL_TEXT_PRIMARY);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setGravity(isRtl ? Gravity.RIGHT : Gravity.LEFT);
+        topRow.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView closeBtn = new TextView(activity);
+        closeBtn.setText("\u2715");
+        closeBtn.setTextColor(COL_TEXT_SECONDARY);
+        closeBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+        closeBtn.setGravity(Gravity.CENTER);
+        closeBtn.setContentDescription("Close");
+        GradientDrawable closeBg = new GradientDrawable();
+        closeBg.setShape(GradientDrawable.OVAL);
+        closeBg.setColor(COL_SURFACE_ALT);
+        closeBtn.setBackground(closeBg);
+        closeBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+            }
+        });
+        topRow.addView(closeBtn, new LinearLayout.LayoutParams(dp(activity, 30), dp(activity, 30)));
+        modal.addView(topRow, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        // Inline version + live update status line (tappable)
+        final TextView statusLine = new TextView(activity);
+        statusLine.setText(copy.metaBase + "  ·  " + copy.statusChecking);
+        statusLine.setTextColor(COL_TEXT_MUTED);
+        statusLine.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.2f);
+        statusLine.setGravity(isRtl ? Gravity.RIGHT : Gravity.LEFT);
+        LinearLayout.LayoutParams statusLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        headerLp.bottomMargin = dp(activity, 16);
-
-        LinearLayout titleCol = new LinearLayout(activity);
-        titleCol.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout.LayoutParams tcLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        tcLp.setMarginEnd(dp(activity, 10));
-
-        TextView brand = new TextView(activity);
-        brand.setText("JumpJump");
-        brand.setTextColor(COL_TEXT_PRIMARY);
-        brand.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
-        brand.setTypeface(Typeface.DEFAULT_BOLD);
-        brand.setGravity(isRtl ? Gravity.RIGHT : Gravity.LEFT);
-        titleCol.addView(brand);
-
-        TextView meta = new TextView(activity);
-        meta.setText(copy.meta);
-        meta.setTextColor(COL_TEXT_MUTED);
-        meta.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        meta.setGravity(isRtl ? Gravity.RIGHT : Gravity.LEFT);
-        meta.setPadding(0, dp(activity, 2), 0, 0);
-        titleCol.addView(meta);
-
-        header.addView(titleCol, tcLp);
-
-        // Inline interactive Update Pill
-        final TextView statusPill = new TextView(activity);
-        statusPill.setText(copy.pillChecking);
-        statusPill.setTextColor(COL_TEXT_SECONDARY);
-        statusPill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        statusPill.setTypeface(Typeface.DEFAULT_BOLD);
-        statusPill.setPadding(dp(activity, 12), dp(activity, 7), dp(activity, 12), dp(activity, 7));
-        final GradientDrawable statusPillBg = new GradientDrawable();
-        statusPillBg.setColor(COL_STATUS_IDLE_BG);
-        statusPillBg.setCornerRadius(dp(activity, 999));
-        statusPillBg.setStroke(dp(activity, 1), COL_BORDER);
-        statusPill.setBackground(statusPillBg);
-        header.addView(statusPill, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        statusLp.topMargin = dp(activity, 4);
+        statusLp.bottomMargin = dp(activity, 14);
+        modal.addView(statusLine, statusLp);
 
         final String[] updateUrlHolder = new String[]{REPO_URL + "/releases"};
         final boolean[] hasUpdateHolder = new boolean[]{false};
@@ -705,89 +687,58 @@ public final class ModChangelogSplash {
                 hasUpdateHolder[0] = hasUpdate;
                 updateUrlHolder[0] = (releaseUrl != null && !releaseUrl.isEmpty()) ? releaseUrl : (REPO_URL + "/releases");
                 if (hasUpdate) {
-                    statusPill.setText(copy.pillUpdate.replace("{v}", latestVersion));
-                    statusPill.setTextColor(COL_STATUS_UPD_TEXT);
-                    statusPillBg.setColor(COL_STATUS_UPD_BG);
-                    statusPillBg.setStroke(dp(activity, 1), COL_STATUS_UPD_BORDER);
+                    statusLine.setText(copy.metaBase + "  ·  " + copy.statusUpdate.replace("{v}", latestVersion));
+                    statusLine.setTextColor(COL_UPDATE_TEXT);
                 } else if ("up_to_date".equals(statusKey) || "no_release".equals(statusKey)) {
-                    statusPill.setText(copy.pillLatest);
-                    statusPill.setTextColor(COL_METRIC_CYAN);
-                    statusPillBg.setColor(COL_STATUS_OK_BG);
-                    statusPillBg.setStroke(dp(activity, 1), COL_STATUS_OK_BORDER);
+                    statusLine.setText(copy.metaBase + "  ·  " + copy.statusLatest);
+                    statusLine.setTextColor(COL_TEXT_SECONDARY);
                 } else {
-                    statusPill.setText(copy.pillRetry);
-                    statusPill.setTextColor(COL_TEXT_SECONDARY);
-                    statusPillBg.setColor(COL_STATUS_IDLE_BG);
-                    statusPillBg.setStroke(dp(activity, 1), COL_BORDER);
+                    statusLine.setText(copy.metaBase + "  ·  " + copy.statusRetry);
+                    statusLine.setTextColor(COL_TEXT_MUTED);
                 }
             }
         };
-        statusPill.setOnClickListener(new View.OnClickListener() {
+        statusLine.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 if (hasUpdateHolder[0]) {
                     PatchUpdateChecker.openMorpheOrReleases(activity, updateUrlHolder[0]);
                 } else {
-                    statusPill.setText(copy.pillChecking);
+                    statusLine.setText(copy.metaBase + "  ·  " + copy.statusChecking);
                     PatchUpdateChecker.checkInBackground(activity, true, updateCb);
                 }
             }
         });
-        card.addView(header, headerLp);
         PatchUpdateChecker.checkInBackground(activity, forced, updateCb);
 
-        // 2x2 Bento Metric Grid
-        int[] metricColors = new int[]{
-                COL_METRIC_CYAN, COL_METRIC_BLUE, COL_METRIC_EMERALD, COL_METRIC_INDIGO
-        };
-        for (int rowIdx = 0; rowIdx < 2; rowIdx++) {
-            LinearLayout gridRow = new LinearLayout(activity);
-            gridRow.setOrientation(LinearLayout.HORIZONTAL);
-            gridRow.setBaselineAligned(false);
-            LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            rowLp.bottomMargin = dp(activity, 10);
+        // Top hairline divider
+        modal.addView(buildDivider(activity));
 
-            for (int colIdx = 0; colIdx < 2; colIdx++) {
-                int idx = rowIdx * 2 + colIdx;
-                String[] tileData = copy.tiles[idx];
-                View tile = buildBentoTile(activity, tileData[0], metricColors[idx], tileData[1], tileData[2], isRtl);
-                LinearLayout.LayoutParams tileLp = new LinearLayout.LayoutParams(
-                        0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
-                if (colIdx == 0) {
-                    tileLp.setMarginEnd(dp(activity, 10));
-                }
-                gridRow.addView(tile, tileLp);
-            }
-            card.addView(gridRow, rowLp);
+        // 4 concise editorial rows (flat, spacious, no boxes-inside-boxes)
+        for (int i = 0; i < copy.items.length; i++) {
+            String[] item = copy.items[i];
+            modal.addView(buildSummaryRow(activity, item[0], item[1], isRtl));
+            modal.addView(buildDivider(activity));
         }
 
-        // Clean Auto-Show Toggle Strip (replaces stock CheckBox)
+        // Quiet inline launch toggle
         final boolean[] showOnLaunchHolder = new boolean[]{!prefs.getBoolean(KEY_HIDE, false)};
-        LinearLayout toggleStrip = new LinearLayout(activity);
-        toggleStrip.setOrientation(LinearLayout.HORIZONTAL);
-        toggleStrip.setGravity(Gravity.CENTER_VERTICAL);
-        toggleStrip.setPadding(dp(activity, 14), dp(activity, 10), dp(activity, 12), dp(activity, 10));
-        GradientDrawable stripBg = new GradientDrawable();
-        stripBg.setColor(COL_STRIP_BG);
-        stripBg.setCornerRadius(dp(activity, 14));
-        stripBg.setStroke(dp(activity, 1), COL_STRIP_BORDER);
-        toggleStrip.setBackground(stripBg);
-        LinearLayout.LayoutParams stripLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        stripLp.bottomMargin = dp(activity, 14);
+        LinearLayout toggleRow = new LinearLayout(activity);
+        toggleRow.setOrientation(LinearLayout.HORIZONTAL);
+        toggleRow.setGravity(Gravity.CENTER_VERTICAL);
+        toggleRow.setPadding(0, dp(activity, 12), 0, dp(activity, 14));
 
         TextView toggleLabel = new TextView(activity);
         toggleLabel.setText(copy.showOnLaunch);
         toggleLabel.setTextColor(COL_TEXT_SECONDARY);
         toggleLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
         toggleLabel.setGravity(isRtl ? Gravity.RIGHT : Gravity.LEFT);
-        toggleStrip.addView(toggleLabel, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        toggleRow.addView(toggleLabel, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         final TextView toggleBadge = new TextView(activity);
         toggleBadge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
         toggleBadge.setTypeface(Typeface.DEFAULT_BOLD);
-        toggleBadge.setPadding(dp(activity, 11), dp(activity, 4), dp(activity, 11), dp(activity, 4));
+        toggleBadge.setPadding(dp(activity, 10), dp(activity, 3), dp(activity, 10), dp(activity, 3));
         final GradientDrawable toggleBg = new GradientDrawable();
         toggleBg.setCornerRadius(dp(activity, 999));
         toggleBadge.setBackground(toggleBg);
@@ -795,26 +746,27 @@ public final class ModChangelogSplash {
         LinearLayout.LayoutParams tbLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         tbLp.setMarginStart(dp(activity, 10));
-        toggleStrip.addView(toggleBadge, tbLp);
+        toggleRow.addView(toggleBadge, tbLp);
 
-        toggleStrip.setOnClickListener(new View.OnClickListener() {
+        toggleRow.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 showOnLaunchHolder[0] = !showOnLaunchHolder[0];
                 applyToggleStyle(activity, toggleBadge, toggleBg, showOnLaunchHolder[0], copy);
             }
         });
-        card.addView(toggleStrip, stripLp);
+        modal.addView(toggleRow, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        // Footer Action Row: GitHub + Continue
+        // Footer actions: subtle GitHub link button + solid JumpJump-blue OK button
         LinearLayout actions = new LinearLayout(activity);
         actions.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout.LayoutParams actionsLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 46));
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 44));
 
         Button repoBtn = new Button(activity);
         repoBtn.setText(copy.repoLabel);
-        repoBtn.setTextColor(COL_TEXT_PRIMARY);
+        repoBtn.setTextColor(COL_TEXT_SECONDARY);
         repoBtn.setAllCaps(false);
         repoBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
         repoBtn.setTypeface(Typeface.DEFAULT_BOLD);
@@ -822,7 +774,7 @@ public final class ModChangelogSplash {
         repoBtn.setPadding(0, 0, 0, 0);
         GradientDrawable repoBg = new GradientDrawable();
         repoBg.setColor(COL_SURFACE_ALT);
-        repoBg.setCornerRadius(dp(activity, 14));
+        repoBg.setCornerRadius(dp(activity, 12));
         repoBg.setStroke(dp(activity, 1), COL_BORDER);
         repoBtn.setBackground(repoBg);
         repoBtn.setOnClickListener(new View.OnClickListener() {
@@ -835,42 +787,38 @@ public final class ModChangelogSplash {
                 }
             }
         });
-        LinearLayout.LayoutParams repoLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0.72f);
+        LinearLayout.LayoutParams repoLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0.8f);
         repoLp.setMarginEnd(dp(activity, 10));
         actions.addView(repoBtn, repoLp);
 
-        Button doneBtn = new Button(activity);
-        doneBtn.setText(copy.continueLabel);
-        doneBtn.setTextColor(Color.WHITE);
-        doneBtn.setAllCaps(false);
-        doneBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
-        doneBtn.setTypeface(Typeface.DEFAULT_BOLD);
-        doneBtn.setStateListAnimator(null);
-        doneBtn.setPadding(0, 0, 0, 0);
-        GradientDrawable doneBg = new GradientDrawable(
-                GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[]{COL_CTA_START, COL_CTA_END}
-        );
-        doneBg.setCornerRadius(dp(activity, 14));
-        doneBtn.setBackground(doneBg);
-        doneBtn.setOnClickListener(new View.OnClickListener() {
+        Button okBtn = new Button(activity);
+        okBtn.setText(copy.okLabel);
+        okBtn.setTextColor(Color.WHITE);
+        okBtn.setAllCaps(false);
+        okBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
+        okBtn.setTypeface(Typeface.DEFAULT_BOLD);
+        okBtn.setStateListAnimator(null);
+        okBtn.setPadding(0, 0, 0, 0);
+        GradientDrawable okBg = new GradientDrawable();
+        okBg.setColor(COL_BRAND);
+        okBg.setCornerRadius(dp(activity, 12));
+        okBtn.setBackground(okBg);
+        okBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 dialog.dismiss();
             }
         });
-        LinearLayout.LayoutParams doneLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1.28f);
-        actions.addView(doneBtn, doneLp);
+        LinearLayout.LayoutParams okLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1.2f);
+        actions.addView(okBtn, okLp);
 
-        card.addView(actions, actionsLp);
+        modal.addView(actions, actionsLp);
 
-        int navH = sysDimen(activity, "navigation_bar_height", 16);
-        FrameLayout.LayoutParams cardLp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM);
-        cardLp.leftMargin = dp(activity, 12);
-        cardLp.rightMargin = dp(activity, 12);
-        cardLp.bottomMargin = Math.max(navH + dp(activity, 10), dp(activity, 16));
-        scrim.addView(card, cardLp);
+        int screenW = activity.getResources().getDisplayMetrics().widthPixels;
+        int modalW = Math.min(screenW - dp(activity, 40), dp(activity, 360));
+        FrameLayout.LayoutParams modalLp = new FrameLayout.LayoutParams(
+                modalW, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
+        scrim.addView(modal, modalLp);
 
         dialog.setOnDismissListener(new DialogInterface.OnDismissListener() {
             @Override
@@ -882,7 +830,6 @@ public final class ModChangelogSplash {
                 if (activeDialogRef != null && activeDialogRef.get() == d) {
                     activeDialogRef = null;
                 }
-                StartupProgressHud.setSuspended(false);
                 scheduleHomeCheck(activity, 200L);
             }
         });
@@ -895,65 +842,56 @@ public final class ModChangelogSplash {
             dw.addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN);
         }
 
-        StartupProgressHud.setSuspended(true);
-        card.setTranslationY(dp(activity, 40));
-        card.setAlpha(0f);
+        // Crisp centered scale + fade entrance
+        modal.setScaleX(0.94f);
+        modal.setScaleY(0.94f);
+        modal.setAlpha(0f);
         activeDialogRef = new WeakReference<Dialog>(dialog);
         dialog.show();
-        card.animate().translationY(0f).alpha(1f).setDuration(220L).start();
-        Log.i("JJ_SPLASH", "Displayed Bento Mod Info sheet for lang=" + lang + " forced=" + forced);
+        modal.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(180L).start();
+        Log.i("JJ_SPLASH", "Displayed centered Mod Info dialog for lang=" + lang + " forced=" + forced);
+    }
+
+    private static View buildDivider(Context ctx) {
+        View div = new View(ctx);
+        div.setBackgroundColor(COL_DIVIDER);
+        div.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 1)));
+        return div;
+    }
+
+    private static View buildSummaryRow(Context ctx, String titleText, String detailText, boolean isRtl) {
+        LinearLayout row = new LinearLayout(ctx);
+        row.setOrientation(LinearLayout.VERTICAL);
+        row.setPadding(0, dp(ctx, 11), 0, dp(ctx, 11));
+
+        int align = isRtl ? Gravity.RIGHT : Gravity.LEFT;
+        TextView t = new TextView(ctx);
+        t.setText(titleText);
+        t.setTextColor(COL_TEXT_PRIMARY);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+        t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setGravity(align);
+        row.addView(t);
+
+        TextView d = new TextView(ctx);
+        d.setText(detailText);
+        d.setTextColor(COL_TEXT_SECONDARY);
+        d.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.8f);
+        d.setLineSpacing(0f, 1.15f);
+        d.setGravity(align);
+        d.setPadding(0, dp(ctx, 2), 0, 0);
+        row.addView(d);
+
+        return row;
     }
 
     private static void applyToggleStyle(
             Context ctx, TextView badge, GradientDrawable bg, boolean enabled, LocalizedCopy copy
     ) {
         badge.setText(enabled ? copy.toggleOn : copy.toggleOff);
-        badge.setTextColor(enabled ? COL_METRIC_CYAN : COL_TEXT_MUTED);
+        badge.setTextColor(enabled ? COL_CYAN : COL_TEXT_MUTED);
         bg.setColor(enabled ? COL_TOGGLE_ON_BG : COL_TOGGLE_OFF_BG);
         bg.setStroke(dp(ctx, 1), enabled ? COL_TOGGLE_ON_BORDER : COL_TOGGLE_OFF_BORDER);
-    }
-
-    private static View buildBentoTile(
-            Context ctx, String metric, int metricColor, String titleText, String descText, boolean isRtl
-    ) {
-        LinearLayout tile = new LinearLayout(ctx);
-        tile.setOrientation(LinearLayout.VERTICAL);
-        tile.setPadding(dp(ctx, 13), dp(ctx, 12), dp(ctx, 13), dp(ctx, 12));
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(COL_TILE_BG);
-        bg.setCornerRadius(dp(ctx, 16));
-        bg.setStroke(dp(ctx, 1), COL_TILE_BORDER);
-        tile.setBackground(bg);
-
-        int align = isRtl ? Gravity.RIGHT : Gravity.LEFT;
-
-        TextView m = new TextView(ctx);
-        m.setText(metric);
-        m.setTextColor(metricColor);
-        m.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
-        m.setTypeface(Typeface.DEFAULT_BOLD);
-        m.setGravity(align);
-        tile.addView(m);
-
-        TextView t = new TextView(ctx);
-        t.setText(titleText);
-        t.setTextColor(COL_TEXT_PRIMARY);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        t.setTypeface(Typeface.DEFAULT_BOLD);
-        t.setGravity(align);
-        t.setPadding(0, dp(ctx, 6), 0, 0);
-        tile.addView(t);
-
-        TextView d = new TextView(ctx);
-        d.setText(descText);
-        d.setTextColor(COL_TEXT_SECONDARY);
-        d.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.2f);
-        d.setLineSpacing(0f, 1.15f);
-        d.setGravity(align);
-        d.setPadding(0, dp(ctx, 2), 0, 0);
-        tile.addView(d);
-
-        return tile;
     }
 
     private static int dp(Context ctx, int value) {
@@ -962,75 +900,75 @@ public final class ModChangelogSplash {
     }
 
     private static final class LocalizedCopy {
-        final String meta;
-        final String pillChecking;
-        final String pillLatest;
-        final String pillUpdate;
-        final String pillRetry;
+        final String metaBase;
+        final String statusChecking;
+        final String statusLatest;
+        final String statusUpdate;
+        final String statusRetry;
         final String showOnLaunch;
         final String toggleOn;
         final String toggleOff;
         final String repoLabel;
-        final String continueLabel;
-        final String[][] tiles; // {metric, title, caption}
+        final String okLabel;
+        final String[][] items;
 
         LocalizedCopy(
-                String meta, String pillChecking, String pillLatest, String pillUpdate, String pillRetry,
+                String metaBase, String statusChecking, String statusLatest, String statusUpdate, String statusRetry,
                 String showOnLaunch, String toggleOn, String toggleOff,
-                String repoLabel, String continueLabel, String[][] tiles
+                String repoLabel, String okLabel, String[][] items
         ) {
-            this.meta = meta;
-            this.pillChecking = pillChecking;
-            this.pillLatest = pillLatest;
-            this.pillUpdate = pillUpdate;
-            this.pillRetry = pillRetry;
+            this.metaBase = metaBase;
+            this.statusChecking = statusChecking;
+            this.statusLatest = statusLatest;
+            this.statusUpdate = statusUpdate;
+            this.statusRetry = statusRetry;
             this.showOnLaunch = showOnLaunch;
             this.toggleOn = toggleOn;
             this.toggleOff = toggleOff;
             this.repoLabel = repoLabel;
-            this.continueLabel = continueLabel;
-            this.tiles = tiles;
+            this.okLabel = okLabel;
+            this.items = items;
         }
     }
 
     private static LocalizedCopy copyFor(String lang) {
         if ("fa".equals(lang)) {
             return new LocalizedCopy(
-                    "نسخه 3.6.5  ·  پچ v" + PatchUpdateChecker.PATCH_VERSION,
-                    "بررسی…",
-                    "✓ به‌روز",
-                    "↑ v{v}",
-                    "↻ تلاش مجدد",
+                    "3.6.5  ·  پچ v" + PatchUpdateChecker.PATCH_VERSION,
+                    "در حال بررسی…",
+                    "به‌روز",
+                    "آپدیت v{v} در Morphe",
+                    "تلاش مجدد",
                     "نمایش در شروع برنامه",
                     "روشن",
                     "خاموش",
                     "GitHub ↗",
-                    "ادامه",
+                    "تایید",
                     new String[][]{
-                            {"-23 MB", "سبک و بدون تبلیغ", "حذف SDK تبلیغات، تله‌متری و لاگ"},
-                            {"∞", "بدون محدودیت", "حذف تایمر ۹۰ دقیقه‌ای و بنر VIP"},
-                            {"13 رایگان", "فقط سرور آزاد", "مخفی شدن ۵۲ سرور قفل‌شده VIP"},
-                            {"DNS + QS", "آماده اتصال", "AdGuard DNS، ۲۱ بای‌پس و کاشی J"}
+                            {"سبک و بدون تبلیغ (~۲۹ مگابایت کمتر)", "SDK تبلیغات، تله‌متری و فایل‌های اضافی حذف شدند."},
+                            {"بدون محدودیت زمانی و بنر", "تایمر ۹۰ دقیقه‌ای و پاپ‌آپ‌های VIP غیرفعال شدند."},
+                            {"فقط سرورهای رایگان", "۵۲ سرور قفل‌شده VIP مخفی و ۱۳ گروه رایگان حفظ شدند."},
+                            {"DNS، بای‌پس و کاشی سریع", "DNS دلخواه، عبور LAN، ۴۸ اپ ایرانی و کاشی J."}
                     }
             );
         }
         if ("ar".equals(lang)) {
             return new LocalizedCopy(
-                    "الإصدار 3.6.5  ·  الباتش v" + PatchUpdateChecker.PATCH_VERSION,
-                    "تحقق…",
-                    "✓ محدث",
-                    "↑ v{v}",
-                    "↻ إعادة",
+                    "3.6.5  ·  الباتش v" + PatchUpdateChecker.PATCH_VERSION,
+                    "جاري التحقق…",
+                    "محدث",
+                    "تحديث v{v} في Morphe",
+                    "إعادة المحاولة",
                     "إظهار عند التشغيل",
                     "مفعّل",
                     "متوقف",
                     "GitHub ↗",
-                    "متابعة",
+                    "حسناً",
                     new String[][]{
-                            {"-23 MB", "أخف وبلا إعلانات", "إزالة الإعلانات والتتبع والسجلات"},
-                            {"∞", "بلا قيود", "إلغاء مؤقت 90 دقيقة وبنرات VIP"},
-                            {"13 مجاني", "خوادم مجانية", "إخفاء 52 خادم VIP مقفل"},
-                            {"DNS + QS", "جاهز للعمل", "AdGuard DNS و21 استثناء وزر J"}
+                            {"أخف وبلا إعلانات (~29 ميجابايت أقل)", "تمت إزالة الإعلانات والتتبع والملفات غير المستخدمة."},
+                            {"بلا قيود زمنية أو بنرات", "تعطيل مؤقت 90 دقيقة ونوافذ VIP الترويجية."},
+                            {"الخوادم المجانية فقط", "إخفاء 52 خادم VIP مقفل وإبقاء 13 مجموعة مجانية."},
+                            {"DNS واستثناءات وزر سريع", "DNS مخصص، تجاوز LAN، 48 تطبيقاً وزر J."}
                     }
             );
         }
@@ -1038,19 +976,19 @@ public final class ModChangelogSplash {
             return new LocalizedCopy(
                     "3.6.5  ·  Патч v" + PatchUpdateChecker.PATCH_VERSION,
                     "Проверка…",
-                    "✓ Актуален",
-                    "↑ v{v}",
-                    "↻ Повтор",
+                    "Актуален",
+                    "Обновление v{v} в Morphe",
+                    "Повторить",
                     "Показывать при запуске",
                     "ВКЛ",
                     "ВЫКЛ",
                     "GitHub ↗",
-                    "Продолжить",
+                    "Готово",
                     new String[][]{
-                            {"-23 MB", "Без рекламы", "Удалены рекламные SDK и логи"},
-                            {"∞", "Без лимитов", "Нет таймера 90 мин и баннеров"},
-                            {"13 Free", "Только бесплатные", "Скрыты 52 VIP-сервера"},
-                            {"DNS + QS", "Всё настроено", "AdGuard DNS, обход и плитка J"}
+                            {"Без рекламы (~29 МБ легче)", "Удалены рекламные SDK, телеметрия и лишние файлы."},
+                            {"Без лимита и баннеров", "Отключён 90-минутный таймер и промо VIP."},
+                            {"Только бесплатные серверы", "Скрыты 52 VIP-сервера, оставлены 13 бесплатных групп."},
+                            {"DNS, обход и плитка J", "Настраиваемый DNS, обход LAN, 48 приложений и плитка J."}
                     }
             );
         }
@@ -1058,19 +996,19 @@ public final class ModChangelogSplash {
             return new LocalizedCopy(
                     "3.6.5  ·  Yama v" + PatchUpdateChecker.PATCH_VERSION,
                     "Kontrol…",
-                    "✓ Güncel",
-                    "↑ v{v}",
-                    "↻ Tekrar",
+                    "Güncel",
+                    "Morphe'da v{v}",
+                    "Tekrar dene",
                     "Açılışta göster",
                     "AÇIK",
                     "KAPALI",
                     "GitHub ↗",
-                    "Devam",
+                    "Tamam",
                     new String[][]{
-                            {"-23 MB", "Reklamsız", "Reklam SDK'ları ve takip silindi"},
-                            {"∞", "Sınırsız", "90 dk sınırı ve VIP uyarıları yok"},
-                            {"13 Ücretsiz", "Ücretsiz sunucular", "52 kilitli VIP sunucu gizli"},
-                            {"DNS + QS", "Hazır kurulum", "AdGuard DNS, bypass ve J kutusu"}
+                            {"Reklamsız (~29 MB hafif)", "Reklam SDK'ları, takip ve gereksiz dosyalar kaldırıldı."},
+                            {"Süre sınırı ve banner yok", "90 dakikalık kesinti ve VIP uyarıları kapatıldı."},
+                            {"Sadece ücretsiz sunucular", "52 kilitli VIP sunucu gizlendi, 13 ücretsiz grup kaldı."},
+                            {"DNS, bypass ve Hızlı Kutu", "Özel DNS, LAN bypass, 48 uygulama ve J kutucuğu."}
                     }
             );
         }
@@ -1078,38 +1016,38 @@ public final class ModChangelogSplash {
             return new LocalizedCopy(
                     "3.6.5  ·  补丁 v" + PatchUpdateChecker.PATCH_VERSION,
                     "检查中…",
-                    "✓ 最新",
-                    "↑ v{v}",
-                    "↻ 重试",
+                    "已是最新",
+                    "Morphe 有新版本 v{v}",
+                    "重试",
                     "启动时显示",
                     "开启",
                     "关闭",
                     "GitHub ↗",
-                    "继续",
+                    "确定",
                     new String[][]{
-                            {"-23 MB", "精简无广告", "移除广告 SDK、遥测与日志"},
-                            {"∞", "无时长限制", "禁用 90 分钟断开与 VIP 弹窗"},
-                            {"13 免费", "仅免费节点", "隐藏 52 个不可选 VIP 服务器"},
-                            {"DNS + QS", "开箱即用", "AdGuard DNS、分流与 J 磁贴"}
+                            {"精简无广告（减少约 29 MB）", "移除广告 SDK、遥测与冗余资源。"},
+                            {"无时长限制与弹窗", "禁用 90 分钟断开计时及 VIP 横幅提示。"},
+                            {"仅显示免费服务器", "隐藏 52 个不可选 VIP 节点，保留 13 个免费分组。"},
+                            {"DNS、分流与快捷磁贴", "自定义 DNS、局域网直连、48 个绕过应用与 J 磁贴。"}
                     }
             );
         }
         return new LocalizedCopy(
                 "3.6.5  ·  Patch v" + PatchUpdateChecker.PATCH_VERSION,
                 "Checking…",
-                "✓ Latest",
-                "↑ v{v}",
-                "↻ Retry",
+                "Up to date",
+                "Update v{v} in Morphe",
+                "Retry",
                 "Show on launch",
                 "ON",
                 "OFF",
                 "GitHub ↗",
-                "Continue",
+                "Done",
                 new String[][]{
-                        {"-23 MB", "Clean & Ad-Free", "Ads, trackers & dead libs removed"},
-                        {"∞", "Unlimited", "No 90m cutoff or VIP prompts"},
-                        {"13 Free", "Free Servers", "52 locked VIP nodes hidden"},
-                        {"DNS + QS", "Ready to Run", "AdGuard DNS, 21 bypass & J tile"}
+                        {"Ad-free & lighter (~29 MB smaller)", "Ad SDKs, trackers, and unused libs removed."},
+                        {"No timeout or banners", "90-minute cutoff and VIP prompts disabled."},
+                        {"Free servers only", "52 locked VIP entries hidden; 13 free groups kept."},
+                        {"DNS, LAN bypass & Quick Tile", "Custom DNS, unmetered tunnel, LAN + 48 Iran bypass apps, and J tile."}
                 }
         );
     }

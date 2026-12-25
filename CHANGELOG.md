@@ -1,3 +1,11 @@
+## [1.4.0](https://github.com/NaxonM/morphe-jumpjump-patches/compare/v1.3.1...v1.4.0) (2026-12-25)
+
+### ✨ New Features
+
+* add Iran domain/IP bypass (Chocolate4U lite), LAN bypass, custom DNS options, 48 Iran apps, and centered Mod Info dialog ([0d4a736](https://github.com/NaxonM/morphe-jumpjump-patches/commit/0d4a736256fc0d11c0f77d331d5428658687111b))
+* deepen APK debloat (-23 MB), add live startup stage HUD, and redesign Mod Info Bento sheet ([7cf262a](https://github.com/NaxonM/morphe-jumpjump-patches/commit/7cf262acb76cc6064f6622d8e45c16d45a05461f))
+* redesign Mod Info bottom sheet, harden Android 12 locale check, and fix HideVipServers dependency ([72413bd](https://github.com/NaxonM/morphe-jumpjump-patches/commit/72413bd4cd09d5cfa1fb0d88595468d67fb2d142))
+
 ## [1.5.0](https://github.com/NaxonM/morphe-jumpjump-patches/compare/v1.4.0...v1.5.0) (2026-12-25)
 
 ### ✨ New Features

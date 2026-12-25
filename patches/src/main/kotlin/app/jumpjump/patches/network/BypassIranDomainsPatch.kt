@@ -18,7 +18,7 @@ private const val IRAN_ROUTING_REWRITER = "$EXTENSION_PACKAGE/IranRoutingRewrite
 @Suppress("unused")
 val bypassIranDomainsPatch = patch(
     name = "Bypass Iran domains & IPs",
-    description = "Replaces bundled geoip.dat/geosite.dat (~27 MB -> 1.9 MB) with Chocolate4U Iran-v2ray-rules lite and routes Iranian domains (.ir, geosite:ir), Iranian/private IPs (geoip:ir, geoip:private) directly outside the tunnel while blocking geosite:ads (PersianBlocker + AdGuard).",
+    description = "Replaces bundled geoip.dat/geosite.dat (~27 MB -> 8.3 MB) with Chocolate4U Iran-v2ray-rules (geoip-lite + geosite) and routes Iranian domains (.ir, geosite:ir), Iranian/private IPs (geoip:ir, geoip:private) directly outside the tunnel while blocking geosite:ads (PersianBlocker + AdGuard).",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_JUMPJUMP)
@@ -52,7 +52,7 @@ val bypassIranDomainsPatch = patch(
                     mr.name == "proxyConnectorStart" &&
                     insn is FiveRegisterInstruction
                 ) {
-                    val optionsReg = insn.registerC
+                    val optionsReg = insn.registerE
                     method.addInstructions(
                         i,
                         """

@@ -945,7 +945,7 @@ public final class ModChangelogSplash {
                     "GitHub ↗",
                     "تایید",
                     new String[][]{
-                            {"سبک و بدون تبلیغ (~۲۹ مگابایت کمتر)", "SDK تبلیغات، تله‌متری و فایل‌های اضافی حذف شدند."},
+                            {"سبک و بدون تبلیغ (~۲۶ مگابایت کمتر)", "SDK تبلیغات، تله‌متری و فایل‌های اضافی حذف شدند."},
                             {"بدون محدودیت زمانی و بنر", "تایمر ۹۰ دقیقه‌ای و پاپ‌آپ‌های VIP غیرفعال شدند."},
                             {"فقط سرورهای رایگان", "۵۲ سرور قفل‌شده VIP مخفی و ۱۳ گروه رایگان حفظ شدند."},
                             {"DNS، بای‌پس و کاشی سریع", "DNS دلخواه، عبور LAN، ۴۸ اپ ایرانی و کاشی J."}
@@ -965,7 +965,7 @@ public final class ModChangelogSplash {
                     "GitHub ↗",
                     "حسناً",
                     new String[][]{
-                            {"أخف وبلا إعلانات (~29 ميجابايت أقل)", "تمت إزالة الإعلانات والتتبع والملفات غير المستخدمة."},
+                            {"أخف وبلا إعلانات (~26 ميجابايت أقل)", "تمت إزالة الإعلانات والتتبع والملفات غير المستخدمة."},
                             {"بلا قيود زمنية أو بنرات", "تعطيل مؤقت 90 دقيقة ونوافذ VIP الترويجية."},
                             {"الخوادم المجانية فقط", "إخفاء 52 خادم VIP مقفل وإبقاء 13 مجموعة مجانية."},
                             {"DNS واستثناءات وزر سريع", "DNS مخصص، تجاوز LAN، 48 تطبيقاً وزر J."}
@@ -985,7 +985,7 @@ public final class ModChangelogSplash {
                     "GitHub ↗",
                     "Готово",
                     new String[][]{
-                            {"Без рекламы (~29 МБ легче)", "Удалены рекламные SDK, телеметрия и лишние файлы."},
+                            {"Без рекламы (~26 МБ легче)", "Удалены рекламные SDK, телеметрия и лишние файлы."},
                             {"Без лимита и баннеров", "Отключён 90-минутный таймер и промо VIP."},
                             {"Только бесплатные серверы", "Скрыты 52 VIP-сервера, оставлены 13 бесплатных групп."},
                             {"DNS, обход и плитка J", "Настраиваемый DNS, обход LAN, 48 приложений и плитка J."}
@@ -1005,7 +1005,7 @@ public final class ModChangelogSplash {
                     "GitHub ↗",
                     "Tamam",
                     new String[][]{
-                            {"Reklamsız (~29 MB hafif)", "Reklam SDK'ları, takip ve gereksiz dosyalar kaldırıldı."},
+                            {"Reklamsız (~26 MB hafif)", "Reklam SDK'ları, takip ve gereksiz dosyalar kaldırıldı."},
                             {"Süre sınırı ve banner yok", "90 dakikalık kesinti ve VIP uyarıları kapatıldı."},
                             {"Sadece ücretsiz sunucular", "52 kilitli VIP sunucu gizlendi, 13 ücretsiz grup kaldı."},
                             {"DNS, bypass ve Hızlı Kutu", "Özel DNS, LAN bypass, 48 uygulama ve J kutucuğu."}
@@ -1025,7 +1025,7 @@ public final class ModChangelogSplash {
                     "GitHub ↗",
                     "确定",
                     new String[][]{
-                            {"精简无广告（减少约 29 MB）", "移除广告 SDK、遥测与冗余资源。"},
+                            {"精简无广告（减少约 26 MB）", "移除广告 SDK、遥测与冗余资源。"},
                             {"无时长限制与弹窗", "禁用 90 分钟断开计时及 VIP 横幅提示。"},
                             {"仅显示免费服务器", "隐藏 52 个不可选 VIP 节点，保留 13 个免费分组。"},
                             {"DNS、分流与快捷磁贴", "自定义 DNS、局域网直连、48 个绕过应用与 J 磁贴。"}
@@ -1044,7 +1044,7 @@ public final class ModChangelogSplash {
                 "GitHub ↗",
                 "Done",
                 new String[][]{
-                        {"Ad-free & lighter (~29 MB smaller)", "Ad SDKs, trackers, and unused libs removed."},
+                        {"Ad-free & lighter (~26 MB smaller)", "Ad SDKs, trackers, and unused libs removed."},
                         {"No timeout or banners", "90-minute cutoff and VIP prompts disabled."},
                         {"Free servers only", "52 locked VIP entries hidden; 13 free groups kept."},
                         {"DNS, LAN bypass & Quick Tile", "Custom DNS, unmetered tunnel, LAN + 48 Iran bypass apps, and J tile."}

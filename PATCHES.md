@@ -10,7 +10,7 @@
 
 | Patch | Details |
 |---|---|
-| **Bypass Iran domains &amp; IPs** | Replaces bundled geoip.dat/geosite.dat (~27 MB -&gt; 1.9 MB) with Chocolate4U Iran-v2ray-rules lite and routes Iranian domains (.ir, geosite:ir), Iranian/private IPs (geoip:ir, geoip:private) directly outside the tunnel while blocking geosite:ads (PersianBlocker + AdGuard). |
+| **Bypass Iran domains &amp; IPs** | Replaces bundled geoip.dat/geosite.dat (~27 MB -&gt; 8.3 MB) with Chocolate4U Iran-v2ray-rules (geoip-lite + geosite) and routes Iranian domains (.ir, geosite:ir), Iranian/private IPs (geoip:ir, geoip:private) directly outside the tunnel while blocking geosite:ads (PersianBlocker + AdGuard). |
 | **Clean Home &amp; Settings UI** | Hides the Home Mail button, Settings SECURITY section, and trims APP to Languages and Versions in libapp.so. Keeps ACCOUNT visible for free login. |
 | **Custom DNS &amp; LAN bypass** | Configures custom primary/secondary DNS inside the VPN tunnel (default: AdGuard 94.140.14.14 + Cloudflare 1.1.1.1), marks the tunnel unmetered (Android 10+), bypasses private LAN subnets (Android 13+), and labels the session "JumpJump MOD".<br><sub>Options: Primary DNS, Secondary DNS</sub> |
 | **Custom app icon** | Replaces legacy, round, and adaptive launcher icons with the custom dark-navy glowing J icon. |

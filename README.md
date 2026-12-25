@@ -1,3 +1,5 @@
+**English** | [فارسی](README.fa.md)
+
 # JumpJump VPN Patches
 
 Modular patch bundle for **JumpJump VPN 3.6.5** (`app.jumpjumpvpn.jumpjumpvpn`, `arm64-v8a`), designed for use with [Morphe Manager](https://morphe.software).

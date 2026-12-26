@@ -5,6 +5,7 @@
 <!-- preview:1.5.0 -->
 ## 1.5.0 · Preview
 
+- Added **VPN status notification** patch: silent persistent v2rayNG-style notification with live server/protocol info, elapsed connection timer, tap-to-open, **Stop** and **Restart** actions, plus Android 13+ `POST_NOTIFICATIONS` permission & one-time prompt.
 - Added routing patch options in Morphe Manager: toggle ad-domain blocking (`blockAds`), add custom direct domains (`customDirectDomains`), and add custom blocked domains (`customBlockedDomains`), plus duplicate-safe sing-box rule injection.
 - Expanded Android 13+ tunnel exclusions to cover CGNAT/Tailscale (`100.64.0.0/10`), link-local (`169.254.0.0/16`), and multicast/mDNS/Cast (`224.0.0.0/4`) alongside RFC1918 LAN subnets.
 - Localized Quick Settings tile status labels (`Connected` / `Disconnected` / `Connecting…`) in all 6 languages.

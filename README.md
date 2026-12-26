@@ -4,7 +4,7 @@
 
 Choose which apps use the VPN, connect from Quick Settings and keep sessions running past 90 minutes. These [Morphe](https://morphe.software) patches target **JumpJump VPN 3.6.5** on **arm64-v8a · Android 7+**.
 
-[What's new](CHANGELOG.md) · [All 15 patches and defaults](PATCHES.md) · [Build and verify](CONTRIBUTING.md)
+[What's new](CHANGELOG.md) · [All 16 patches and defaults](PATCHES.md) · [Build and verify](CONTRIBUTING.md)
 
 > **Check your routing before patching.** By default, 48 Iranian apps on first setup, Iranian domains and IP addresses, and private IPs can connect **outside the VPN**. Those connections use your regular network. See [routing choices](#routing-choices) to change this.
 
@@ -19,14 +19,14 @@ Choose which apps use the VPN, connect from Quick Settings and keep sessions run
 
 ## Choose your setup
 
-14 patches are on by default. **Hide Account section** is off so you can sign in.
+15 patches are on by default. **Hide Account section** is off so you can sign in.
 
 | Goal | What changes |
 |---|---|
 | Longer sessions | Remove the native 90-minute cutoff, reduce VIP and invite prompts, and hide locked server groups. Hiding groups does not grant paid access. |
 | Routing | Choose direct access for local services, edit the app list and set two DNS servers. |
 | Fewer ads and trackers | Remove ad and billing components, reduce analytics, replace device identifiers and strip unused libraries. |
-| Everyday controls | Edit Android Quick Settings to add **JumpJump MOD**. Tap it to connect or disconnect. Disable **Skip onboarding screens** if you want to review language and data collection prompts yourself. |
+| Everyday controls | Get a persistent **VPN status notification** (v2rayNG-style) with server info, elapsed timer, and **Stop / Restart** actions, plus a **JumpJump MOD** Quick Settings tile. Disable **Skip onboarding screens** if you want to review language and data collection prompts yourself. |
 | Appearance | Simplify Home and Settings, choose the launcher name and icon, and show `3.6.5 MOD` in Versions. |
 
 ### Routing choices

@@ -39,7 +39,7 @@ def verify(apk, original, expected):
             "servers": b"hideVipServers", "tile": b"captureFromQs",
             "info": b"showIfNeeded", "privacy": b"scrubResiduals",
             "label": b"formatModVersion", "routes": b"rewriteConnectorOptions",
-            "dns": b"configureTunnelBuilder",
+            "dns": b"configureTunnelBuilder", "notif": b"VpnNotificationHelper",
         }
         for key, hook in hooks.items():
             assert (hook in host) == (key in expected), (key, hook)
@@ -51,6 +51,7 @@ def verify(apk, original, expected):
             ("routes", "assets/files/geoip.dat"),
             ("package", "AndroidManifest.xml"),
             ("tile", "AndroidManifest.xml"),
+            ("notif", "AndroidManifest.xml"),
             ("privacy", "AndroidManifest.xml"),
             ("core", "lib/arm64-v8a/libgojni.so"),
             ("clean", "lib/arm64-v8a/libapp.so"),

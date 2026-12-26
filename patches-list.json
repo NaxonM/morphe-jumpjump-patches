@@ -485,6 +485,35 @@
       "options": []
     },
     {
+      "name": "VPN status notification",
+      "description": "Show a silent persistent VPN notification with server/protocol info, elapsed timer, and Stop / Restart actions (v2rayNG-style). Requests notification permission on Android 13+.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "app.jumpjumpvpn.jumpjumpvpn",
+          "name": "JumpJump VPN",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#2563EB",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "3.6.5",
+              "versionCodes": {
+                "ARM64_V8A": 365
+              },
+              "isExperimental": false,
+              "minSdk": 24,
+              "description": "Download 3.6.5 bundle from APKMirror: https://www.apkmirror.com/apk/soon-bodywerkz/jumpjumpvpn-fast-secure-vpn/jumpjumpvpn-fast-secure-3-6-5-release/"
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Verify bypass & no timeout",
       "description": "Remove the native 90-minute cutoff, change how the app reports its signing certificate and disable native telemetry.",
       "default": true,

@@ -44,6 +44,13 @@ final class ModCopy {
             case "qs_connected": return pick("Connected", "متصل", "متصل", "Подключено", "Bağlandı", "已连接");
             case "qs_disconnected": return pick("Disconnected", "قطع", "غير متصل", "Отключено", "Bağlı değil", "未连接");
             case "qs_connecting": return pick("Connecting…", "در حال اتصال…", "جارٍ الاتصال…", "Подключение…", "Bağlanıyor…", "正在连接…");
+            case "notif_channel": return pick("VPN status", "وضعیت VPN", "حالة VPN", "Статус VPN", "VPN durumu", "VPN 状态");
+            case "notif_disconnecting": return pick("Disconnecting…", "در حال قطع…", "جارٍ الفصل…", "Отключение…", "Bağlantı kesiliyor…", "正在断开…");
+            case "notif_restarting": return pick("Restarting…", "در حال راه‌اندازی مجدد…", "جارٍ إعادة التشغيل…", "Перезапуск…", "Yeniden başlatılıyor…", "正在重启…");
+            case "notif_error": return pick("Connection error", "خطای اتصال", "خطأ في الاتصال", "Ошибка подключения", "Bağlantı hatası", "连接错误");
+            case "notif_stop": return pick("Stop", "توقف", "إيقاف", "Стоп", "Durdur", "停止");
+            case "notif_restart": return pick("Restart", "راه‌اندازی مجدد", "إعادة تشغيل", "Перезапуск", "Yeniden başlat", "重启");
+            case "notif": return pick("Persistent VPN notification", "اعلان دائمی وضعیت VPN", "إشعار دائم لحالة VPN", "Постоянное уведомление VPN", "Kalıcı VPN bildirimi", "常驻 VPN 通知");
             case "routes": return pick("Iranian domains and IPs outside VPN", "دامنه‌ها و IPهای ایران خارج از VPN", "نطاقات وعناوين إيران خارج VPN", "Домены и IP Ирана вне VPN", "İran alan adları ve IP’leri VPN dışında", "伊朗域名和 IP 直连");
             case "apps": return pick("Iranian app bypass preset", "فهرست عبور مستقیم برنامه‌های ایرانی", "تجاوز التطبيقات الإيرانية", "Иранские приложения вне VPN", "İran uygulamaları için istisnalar", "伊朗应用直连预设");
             case "dns": return pick("Custom DNS and LAN access", "DNS سفارشی و دسترسی به شبکهٔ محلی", "DNS مخصص وشبكة محلية", "Свой DNS и локальная сеть", "Özel DNS ve yerel ağ", "自定义 DNS 和局域网");

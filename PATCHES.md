@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.5.0** (`main`) · **15 patches** across **1 app** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.5.0** (`main`) · **16 patches** across **1 app** · back to [README](README.md)
 
 ---
 
@@ -24,6 +24,7 @@
 | **Remove ads &amp; telemetry** | On | Remove ad and billing components, reduce analytics and replace device identifiers. Strip unused SDKs and assets to reduce app size. |
 | **Skip onboarding screens** | On | Skip the language and data collection prompts by setting first-launch preferences automatically. |
 | **Unlock features &amp; strip prompts** | On | Enable Split Tunneling, hide VIP, invite and forced update prompts, and disable app-side session timers. |
+| **VPN status notification** | On | Show a silent persistent VPN notification with server/protocol info, elapsed timer, and Stop / Restart actions (v2rayNG-style). Requests notification permission on Android 13+. |
 | **Verify bypass &amp; no timeout** | On | Remove the native 90-minute cutoff, change how the app reports its signing certificate and disable native telemetry. |
 
 ---

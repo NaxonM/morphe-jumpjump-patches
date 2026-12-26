@@ -15,7 +15,14 @@ import android.util.Log;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 
 @SuppressWarnings({"unused", "deprecation"})
 public final class VpnNotificationHelper {
@@ -32,10 +39,18 @@ public final class VpnNotificationHelper {
     private static final String POST_NOTIFICATIONS_PERM = "android.permission.POST_NOTIFICATIONS";
     private static final int REQ_CODE_NOTIF = 9912;
 
+    private static final String IPWHO_URL = "https://ipwho.is/?fields=ip,country_code,city,success";
+    private static final String IPIFY_URL = "https://api.ipify.org";
+
     private static volatile Context appContext;
     private static volatile String currentState = "CONNECTING";
-    private static volatile String currentServer = "";
+    private static volatile String currentProtocol = "";
+    private static volatile String egressIp = "";
+    private static volatile String egressCountryCode = "";
+    private static volatile String egressCity = "";
     private static volatile long connectedSinceMs = 0L;
+    private static volatile int sessionGen = 0;
+    private static final Map<String, String> nodeProtocols = new HashMap<>();
 
     private VpnNotificationHelper() {
     }
@@ -65,13 +80,64 @@ public final class VpnNotificationHelper {
         }
         try {
             JSONObject root = new JSONObject(optionsJson);
-            String label = extractServerLabel(root);
-            if (!label.isEmpty()) {
-                currentServer = label;
-                refreshIfRunning();
+            JSONArray nodes = root.optJSONArray("nodes");
+            if (nodes == null) {
+                return;
+            }
+            synchronized (nodeProtocols) {
+                nodeProtocols.clear();
+                for (int i = 0; i < nodes.length(); i++) {
+                    JSONObject node = nodes.optJSONObject(i);
+                    if (node == null) {
+                        continue;
+                    }
+                    String proto = extractProtocol(node);
+                    String id = firstNonEmpty(node, "id", "nodeId", "name", "tag");
+                    if (!id.isEmpty() && !proto.isEmpty()) {
+                        nodeProtocols.put(id, proto);
+                    }
+                    if (i == 0 && currentProtocol.isEmpty() && !proto.isEmpty()) {
+                        currentProtocol = proto;
+                    }
+                }
             }
         } catch (Throwable t) {
             Log.w(TAG, "captureServerInfo skipped: " + t.getClass().getSimpleName());
+        }
+    }
+
+    public static void captureConnectResult(boolean success, String resultJson) {
+        if (!success || resultJson == null || resultJson.isEmpty()) {
+            return;
+        }
+        try {
+            String proto = "";
+            String trimmed = resultJson.trim();
+            if (trimmed.startsWith("{")) {
+                JSONObject obj = new JSONObject(trimmed);
+                String nodeId = firstNonEmpty(obj, "id", "nodeId", "node_id", "name", "tag");
+                proto = extractProtocol(obj);
+                if (proto.isEmpty() && !nodeId.isEmpty()) {
+                    synchronized (nodeProtocols) {
+                        String mapped = nodeProtocols.get(nodeId);
+                        if (mapped != null) {
+                            proto = mapped;
+                        }
+                    }
+                }
+                if (proto.isEmpty()) {
+                    String core = obj.optString("coreType", "").toUpperCase(Locale.US);
+                    if (!core.isEmpty()) {
+                        proto = core;
+                    }
+                }
+            }
+            if (!proto.isEmpty()) {
+                currentProtocol = proto;
+                refreshIfRunning();
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "captureConnectResult skipped: " + t.getClass().getSimpleName());
         }
     }
 
@@ -89,18 +155,18 @@ public final class VpnNotificationHelper {
                 connectedSinceMs = System.currentTimeMillis();
             }
             refreshIfRunning();
+            startEgressLookup();
         } else if ("CONNECTING".equals(name)) {
-            connectedSinceMs = 0L;
+            resetSessionInfo();
             refreshIfRunning();
         } else if ("DISCONNECTING".equals(name)) {
             refreshIfRunning();
-        } else if ("DISCONNECTED".equals(name) || "CONNECTERROR".equals(name)) {
-            connectedSinceMs = 0L;
-            if ("CONNECTERROR".equals(name)) {
-                refreshIfRunning();
-            } else {
-                cancel();
-            }
+        } else if ("DISCONNECTED".equals(name)) {
+            resetSessionInfo();
+            cancel();
+        } else if ("CONNECTERROR".equals(name)) {
+            resetSessionInfo();
+            refreshIfRunning();
         }
     }
 
@@ -109,7 +175,7 @@ public final class VpnNotificationHelper {
             appContext = context.getApplicationContext();
         }
         currentState = "RESTARTING";
-        connectedSinceMs = 0L;
+        resetSessionInfo();
         refreshIfRunning();
     }
 
@@ -124,6 +190,125 @@ public final class VpnNotificationHelper {
                 nm.cancel(NOTIFICATION_ID);
             }
         } catch (Throwable ignored) {
+        }
+    }
+
+    private static void resetSessionInfo() {
+        sessionGen++;
+        connectedSinceMs = 0L;
+        egressIp = "";
+        egressCountryCode = "";
+        egressCity = "";
+        currentProtocol = "";
+    }
+
+    private static void startEgressLookup() {
+        final int gen = sessionGen;
+        Thread t = new Thread(() -> {
+            // Brief pause so tun0 routing settles before querying egress.
+            sleepQuietly(800L);
+            for (int attempt = 0; attempt < 2; attempt++) {
+                if (gen != sessionGen || !"CONNECTED".equals(currentState)) {
+                    return;
+                }
+                if (fetchIpWho(gen)) {
+                    return;
+                }
+                if (fetchIpify(gen)) {
+                    return;
+                }
+                sleepQuietly(2000L);
+            }
+        }, "jj-notif-egress");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    private static boolean fetchIpWho(int gen) {
+        HttpURLConnection conn = null;
+        try {
+            conn = (HttpURLConnection) new URL(IPWHO_URL).openConnection();
+            conn.setRequestMethod("GET");
+            conn.setConnectTimeout(5000);
+            conn.setReadTimeout(5000);
+            conn.setUseCaches(false);
+            if (conn.getResponseCode() != 200) {
+                return false;
+            }
+            String body = readAll(conn);
+            JSONObject obj = new JSONObject(body);
+            if (!obj.optBoolean("success", false)) {
+                return false;
+            }
+            String ip = obj.optString("ip", "").trim();
+            String cc = obj.optString("country_code", "").trim();
+            String city = obj.optString("city", "").trim();
+            if (ip.isEmpty()) {
+                return false;
+            }
+            if (gen == sessionGen && "CONNECTED".equals(currentState)) {
+                egressIp = ip;
+                egressCountryCode = cc;
+                egressCity = city;
+                Log.i(TAG, "Egress resolved: ip=" + ip + " cc=" + cc + " city=" + city);
+                refreshIfRunning();
+            }
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        } finally {
+            if (conn != null) {
+                conn.disconnect();
+            }
+        }
+    }
+
+    private static boolean fetchIpify(int gen) {
+        HttpURLConnection conn = null;
+        try {
+            conn = (HttpURLConnection) new URL(IPIFY_URL).openConnection();
+            conn.setRequestMethod("GET");
+            conn.setConnectTimeout(5000);
+            conn.setReadTimeout(5000);
+            conn.setUseCaches(false);
+            if (conn.getResponseCode() != 200) {
+                return false;
+            }
+            String ip = readAll(conn).trim();
+            if (ip.isEmpty() || ip.length() > 45) {
+                return false;
+            }
+            if (gen == sessionGen && "CONNECTED".equals(currentState)) {
+                egressIp = ip;
+                Log.i(TAG, "Egress fallback resolved: ip=" + ip);
+                refreshIfRunning();
+            }
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        } finally {
+            if (conn != null) {
+                conn.disconnect();
+            }
+        }
+    }
+
+    private static String readAll(HttpURLConnection conn) throws Exception {
+        try (BufferedReader reader = new BufferedReader(
+                new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
+            StringBuilder sb = new StringBuilder();
+            String line;
+            while ((line = reader.readLine()) != null) {
+                sb.append(line);
+            }
+            return sb.toString();
+        }
+    }
+
+    private static void sleepQuietly(long ms) {
+        try {
+            Thread.sleep(ms);
+        } catch (InterruptedException ignored) {
         }
     }
 
@@ -151,14 +336,41 @@ public final class VpnNotificationHelper {
             statusText = copy.text("qs_connecting");
         }
 
-        String server = currentServer;
-        if (server == null || server.isEmpty()) {
-            server = loadCachedServerLabel(ctx);
+        String title;
+        String body;
+        if ("CONNECTED".equals(state)) {
+            String country = copy.countryName(egressCountryCode);
+            String city = egressCity;
+            String proto = currentProtocol;
+            String ip = egressIp;
+
+            if (!country.isEmpty() && !city.isEmpty()) {
+                title = country + " · " + city;
+            } else if (!country.isEmpty()) {
+                title = country;
+            } else if (!ip.isEmpty()) {
+                title = ip;
+            } else {
+                title = "JumpJump MOD";
+            }
+
+            StringBuilder sb = new StringBuilder();
+            if (!ip.isEmpty() && !title.equals(ip)) {
+                sb.append(ip);
+            } else {
+                sb.append(statusText);
+            }
+            if (!proto.isEmpty()) {
+                sb.append("  ·  ").append(proto);
+            }
+            if (sb.indexOf(statusText) < 0) {
+                sb.append("  ·  ").append(statusText);
+            }
+            body = sb.toString();
+        } else {
+            title = "JumpJump MOD";
+            body = statusText;
         }
-        String title = (server != null && !server.isEmpty()) ? server : "JumpJump MOD";
-        String body = (server != null && !server.isEmpty())
-                ? statusText + "  ·  JumpJump MOD"
-                : statusText;
 
         Notification.Builder builder = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
                 ? Api26Helper.newBuilder(ctx, CHANNEL_ID)
@@ -244,34 +456,14 @@ public final class VpnNotificationHelper {
         return PendingIntent.getBroadcast(ctx, requestCode, intent, flags);
     }
 
-    private static String loadCachedServerLabel(Context ctx) {
-        if (ctx == null) {
-            return "";
-        }
-        try {
-            SharedPreferences prefs = ctx.getSharedPreferences("xvpn_core", Context.MODE_MULTI_PROCESS);
-            String raw = prefs.getString("connectorStartOptions", "");
-            if (raw != null && !raw.isEmpty()) {
-                return extractServerLabel(new JSONObject(raw));
-            }
-        } catch (Throwable ignored) {
-        }
-        return "";
-    }
-
-    private static String extractServerLabel(JSONObject root) {
-        JSONArray nodes = root.optJSONArray("nodes");
-        if (nodes == null || nodes.length() == 0) {
-            return "";
-        }
-        JSONObject node = nodes.optJSONObject(0);
+    private static String extractProtocol(JSONObject node) {
         if (node == null) {
             return "";
         }
-        String name = firstNonEmpty(node, "name", "nodeName", "remark", "groupName", "group", "groupCode", "country");
-        String coreType = node.optString("coreType", "").toUpperCase(Locale.US);
-        String protocol = "";
-        String address = "";
+        String directProto = node.optString("protocol", "").trim().toUpperCase(Locale.US);
+        if (!directProto.isEmpty() && !"NULL".equals(directProto)) {
+            return directProto;
+        }
         Object cfgObj = node.opt("coreConfig");
         try {
             JSONObject cfg = cfgObj instanceof String ? new JSONObject((String) cfgObj)
@@ -283,35 +475,16 @@ public final class VpnNotificationHelper {
                         JSONObject o = outbounds.optJSONObject(i);
                         if (o == null) continue;
                         String proto = o.optString("protocol", "").toLowerCase(Locale.US);
-                        if ("vless".equals(proto) || "trojan".equals(proto) || "vmess".equals(proto) || "shadowsocks".equals(proto)) {
-                            protocol = proto.toUpperCase(Locale.US);
-                            JSONObject settings = o.optJSONObject("settings");
-                            if (settings != null) {
-                                JSONArray vnext = settings.optJSONArray("vnext");
-                                JSONArray servers = settings.optJSONArray("servers");
-                                if (vnext != null && vnext.length() > 0 && vnext.optJSONObject(0) != null) {
-                                    address = vnext.optJSONObject(0).optString("address", "");
-                                } else if (servers != null && servers.length() > 0 && servers.optJSONObject(0) != null) {
-                                    address = servers.optJSONObject(0).optString("address", "");
-                                }
-                            }
-                            break;
+                        if ("vless".equals(proto) || "trojan".equals(proto)
+                                || "vmess".equals(proto) || "shadowsocks".equals(proto)) {
+                            return proto.toUpperCase(Locale.US);
                         }
                     }
                 }
             }
         } catch (Throwable ignored) {
         }
-
-        String primary = !name.isEmpty() ? name : address;
-        String tag = !protocol.isEmpty() ? protocol : coreType;
-        if (!primary.isEmpty() && !tag.isEmpty()) {
-            return primary + " (" + tag + ")";
-        }
-        if (!primary.isEmpty()) {
-            return primary;
-        }
-        return tag;
+        return node.optString("coreType", "").trim().toUpperCase(Locale.US);
     }
 
     private static String firstNonEmpty(JSONObject obj, String... keys) {

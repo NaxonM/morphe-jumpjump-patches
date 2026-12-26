@@ -486,7 +486,7 @@
     },
     {
       "name": "VPN status notification",
-      "description": "Show a silent persistent VPN notification with server/protocol info, elapsed timer, and Stop / Restart actions (v2rayNG-style). Requests notification permission on Android 13+.",
+      "description": "Show a silent persistent VPN notification (v2rayNG-style) with localized server location, real exit IP, protocol, elapsed timer, and Stop / Restart actions.",
       "default": true,
       "category": null,
       "compatiblePackages": [

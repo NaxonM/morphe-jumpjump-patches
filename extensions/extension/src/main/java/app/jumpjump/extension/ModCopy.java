@@ -7,11 +7,13 @@ import java.util.Locale;
 final class ModCopy {
     final String lang;
     final boolean rtl;
+    final Locale locale;
     private final int index;
 
     ModCopy(Context context) {
         lang = currentLang(context);
         rtl = "fa".equals(lang) || "ar".equals(lang);
+        locale = new Locale(lang);
         switch (lang) {
             case "fa": index = 1; break;
             case "ar": index = 2; break;
@@ -19,6 +21,18 @@ final class ModCopy {
             case "tr": index = 4; break;
             case "zh": index = 5; break;
             default: index = 0;
+        }
+    }
+
+    String countryName(String iso2) {
+        if (iso2 == null || iso2.trim().isEmpty()) {
+            return "";
+        }
+        try {
+            String name = new Locale("", iso2.trim().toUpperCase(Locale.US)).getDisplayCountry(locale);
+            return name == null ? iso2.toUpperCase(Locale.US) : name;
+        } catch (Throwable ignored) {
+            return iso2.toUpperCase(Locale.US);
         }
     }
 

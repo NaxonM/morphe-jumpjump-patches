@@ -16,6 +16,7 @@ import org.w3c.dom.Element
 
 private const val MAIN_ACTIVITY = "Lapp/jumpjumpvpn/jumpjumpvpn/MainActivity;"
 private const val VPN_HELPER_H = "Lapp/jumpjumpvpn/jumpjumpvpn/vpn/service/h;"
+private const val VPN_HELPER_HB = "Lapp/jumpjumpvpn/jumpjumpvpn/vpn/service/h\$b;"
 private const val XVPN_SDK_CLASS = "Lxvpnmobilesdk/Xvpnmobilesdk;"
 private const val NOTIF_HELPER = "$EXTENSION_PACKAGE/VpnNotificationHelper;"
 private const val NOTIF_RECEIVER_FQN = "app.jumpjump.extension.VpnNotificationReceiver"
@@ -24,7 +25,7 @@ private const val POST_NOTIFICATIONS = "android.permission.POST_NOTIFICATIONS"
 @Suppress("unused")
 val vpnNotificationPatch = patch(
     name = "VPN status notification",
-    description = "Show a silent persistent VPN notification with server/protocol info, elapsed timer, and Stop / Restart actions (v2rayNG-style). Requests notification permission on Android 13+.",
+    description = "Show a silent persistent VPN notification (v2rayNG-style) with localized server location, real exit IP, protocol, elapsed timer, and Stop / Restart actions.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_JUMPJUMP)
@@ -143,6 +144,17 @@ val vpnNotificationPatch = patch(
             }
         }
         check(hookedOptions) { "Failed to locate Xvpnmobilesdk.proxyConnectorStart in vpn/service/h" }
+
+        // 6. Capture winning node protocol from h$b.connectFinished(startId, success, result)
+        val hbClass = mutableClassDefBy(VPN_HELPER_HB)
+        val connectFinished = hbClass.methods.firstOrNull {
+            it.name == "connectFinished" &&
+                it.parameterTypes == listOf("Ljava/lang/String;", "Z", "Ljava/lang/String;")
+        } ?: error("h\$b.connectFinished not found")
+        connectFinished.addInstructions(
+            0,
+            "invoke-static {p2, p3}, $NOTIF_HELPER->captureConnectResult(ZLjava/lang/String;)V"
+        )
 
         recordFeature("notif")
     }

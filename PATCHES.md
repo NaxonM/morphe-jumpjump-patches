@@ -24,7 +24,7 @@
 | **Remove ads &amp; telemetry** | On | Remove ad and billing components, reduce analytics and replace device identifiers. Strip unused SDKs and assets to reduce app size. |
 | **Skip onboarding screens** | On | Skip the language and data collection prompts by setting first-launch preferences automatically. |
 | **Unlock features &amp; strip prompts** | On | Enable Split Tunneling, hide VIP, invite and forced update prompts, and disable app-side session timers. |
-| **VPN status notification** | On | Show a silent persistent VPN notification with server/protocol info, elapsed timer, and Stop / Restart actions (v2rayNG-style). Requests notification permission on Android 13+. |
+| **VPN status notification** | On | Show a silent persistent VPN notification (v2rayNG-style) with localized server location, real exit IP, protocol, elapsed timer, and Stop / Restart actions. |
 | **Verify bypass &amp; no timeout** | On | Remove the native 90-minute cutoff, change how the app reports its signing certificate and disable native telemetry. |
 
 ---

@@ -26,7 +26,7 @@ Choose which apps use the VPN, connect from Quick Settings and keep sessions run
 | Longer sessions | Remove the native 90-minute cutoff, reduce VIP and invite prompts, and hide locked server groups. Hiding groups does not grant paid access. |
 | Routing | Choose direct access for local services, edit the app list and set two DNS servers. |
 | Fewer ads and trackers | Remove ad and billing components, reduce analytics, replace device identifiers and strip unused libraries. |
-| Everyday controls | Get a persistent **VPN status notification** (v2rayNG-style) with server info, elapsed timer, and **Stop / Restart** actions, plus a **JumpJump MOD** Quick Settings tile. Disable **Skip onboarding screens** if you want to review language and data collection prompts yourself. |
+| Everyday controls | Get a persistent **VPN status notification** (v2rayNG-style) with localized location, real exit IP, protocol, elapsed timer, and **Stop / Restart** actions, plus a **JumpJump MOD** Quick Settings tile. Disable **Skip onboarding screens** if you want to review language and data collection prompts yourself. |
 | Appearance | Simplify Home and Settings, choose the launcher name and icon, and show `3.6.5 MOD` in Versions. |
 
 ### Routing choices

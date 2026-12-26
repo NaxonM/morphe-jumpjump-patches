@@ -1,9 +1,4 @@
-# Changelog
-
-[فارسی](CHANGELOG.fa.md) · [Installation](README.md) · [Technical history through 1.4.0](docs/release-history.md)
-
-<!-- preview:1.5.0 -->
-## 1.5.0 · Preview
+## 1.5.0 (2026-12-26)
 
 - Added **VPN status notification** patch: silent persistent v2rayNG-style notification with live server/protocol info, elapsed connection timer, tap-to-open, **Stop** and **Restart** actions, plus Android 13+ `POST_NOTIFICATIONS` permission & one-time prompt.
 - Added routing patch options in Morphe Manager: toggle ad-domain blocking (`blockAds`), add custom direct domains (`customDirectDomains`), and add custom blocked domains (`customBlockedDomains`), plus duplicate-safe sing-box rule injection.
@@ -11,7 +6,10 @@
 - Localized Quick Settings tile status labels (`Connected` / `Disconnected` / `Connecting…`) in all 6 languages.
 - Upgraded the Iran app bypass preset to safely merge newly added defaults for existing Bypass VPN users without overwriting custom edits.
 - Refreshed Mod Info dialog with crisp vector GitHub & Telegram icons, installed patches list, once-per-version release notes, and `MOD ↑` / `MOD •` indicators.
-<!-- /preview -->
+
+# Changelog
+
+[فارسی](CHANGELOG.fa.md) · [Installation](README.md) · [Technical history through 1.4.0](docs/release-history.md)
 
 ## [1.4.0](https://github.com/NaxonM/morphe-jumpjump-patches/compare/v1.3.1...v1.4.0) (2026-12-25)
 

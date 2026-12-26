@@ -33,9 +33,9 @@ Choose which apps use the VPN, connect from Quick Settings and keep sessions run
 
 | Patch | Default behavior | To change it |
 |---|---|---|
-| Preset Iran bypass list | Seeds 48 apps only when Split Tunneling has no saved mode. | Edit **Split Tunneling → Bypass VPN**. Disabling the patch won't erase a saved list. |
-| Bypass Iran domains & IPs | Routes `.ir`, listed Iranian domains, Iranian IPs and private IPs directly. Blocks listed ad domains using [Iran-v2ray-rules](https://github.com/Chocolate4U/Iran-v2ray-rules). | Turn off this patch to omit these domain and IP rules together. |
-| Custom DNS & LAN bypass | Uses AdGuard `94.140.14.14` and Cloudflare `1.1.1.1` in the tunnel. Marks the VPN unmetered on Android 10+ and excludes private LAN ranges on Android 13+. | Edit **Primary DNS** and **Secondary DNS** before patching. Turn off the patch to omit these LAN exclusions. |
+| Preset Iran bypass list | Seeds 48 apps on first setup and safely merges newly added defaults on upgrade when in Bypass VPN mode. | Edit **Split Tunneling → Bypass VPN**. Disabling the patch won't erase a saved list. |
+| Bypass Iran domains & IPs | Routes `.ir`, listed Iranian domains, Iranian IPs and private IPs directly. Blocks listed ad domains using [Iran-v2ray-rules](https://github.com/Chocolate4U/Iran-v2ray-rules). | Toggle **Block ad domains** or add comma-separated **Extra direct/blocked domains** before patching. |
+| Custom DNS & LAN bypass | Uses AdGuard `94.140.14.14` and Cloudflare `1.1.1.1` in the tunnel. Marks the VPN unmetered on Android 10+ and excludes private LAN, CGNAT/Tailscale (`100.64/10`), link-local (`169.254/16`) and multicast (`224/4`) on Android 13+. | Edit **Primary DNS** and **Secondary DNS** before patching. Turn off the patch to omit these exclusions. |
 
 To avoid all three sets of exceptions, disable all three patches and review any saved Split Tunneling settings.
 

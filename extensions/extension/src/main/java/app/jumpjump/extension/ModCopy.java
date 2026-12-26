@@ -41,6 +41,9 @@ final class ModCopy {
             case "check": return pick("Check again", "بررسی دوباره", "تحقق مجددًا", "Проверить снова", "Tekrar kontrol et", "重新检查");
             case "retry": return pick("Check failed · Retry", "بررسی ناموفق بود · تلاش دوباره", "تعذر التحقق · إعادة المحاولة", "Ошибка · Повторить", "Hata · Tekrar dene", "检查失败 · 重试");
             case "update": return pick("Update in Morphe", "به‌روزرسانی در Morphe", "تحديث عبر Morphe", "Обновить в Morphe", "Morphe ile güncelle", "在 Morphe 中更新");
+            case "qs_connected": return pick("Connected", "متصل", "متصل", "Подключено", "Bağlandı", "已连接");
+            case "qs_disconnected": return pick("Disconnected", "قطع", "غير متصل", "Отключено", "Bağlı değil", "未连接");
+            case "qs_connecting": return pick("Connecting…", "در حال اتصال…", "جارٍ الاتصال…", "Подключение…", "Bağlanıyor…", "正在连接…");
             case "routes": return pick("Iranian domains and IPs outside VPN", "دامنه‌ها و IPهای ایران خارج از VPN", "نطاقات وعناوين إيران خارج VPN", "Домены и IP Ирана вне VPN", "İran alan adları ve IP’leri VPN dışında", "伊朗域名和 IP 直连");
             case "apps": return pick("Iranian app bypass preset", "فهرست عبور مستقیم برنامه‌های ایرانی", "تجاوز التطبيقات الإيرانية", "Иранские приложения вне VPN", "İran uygulamaları için istisnalar", "伊朗应用直连预设");
             case "dns": return pick("Custom DNS and LAN access", "DNS سفارشی و دسترسی به شبکهٔ محلی", "DNS مخصص وشبكة محلية", "Свой DNS и локальная сеть", "Özel DNS ve yerel ağ", "自定义 DNS 和局域网");

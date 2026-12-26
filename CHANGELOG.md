@@ -5,10 +5,11 @@
 <!-- preview:1.5.0 -->
 ## 1.5.0 · Preview
 
-- The MOD button now shows an arrow when an update is available.
-- See which patches are in this build. Release notes appear once per version.
-- A dot marks unread notes. Turning off automatic notes also keeps update alerts out of the launch flow.
-- Scroll through longer translations, retry an update check and review routing defaults in either README.
+- Added routing patch options in Morphe Manager: toggle ad-domain blocking (`blockAds`), add custom direct domains (`customDirectDomains`), and add custom blocked domains (`customBlockedDomains`), plus duplicate-safe sing-box rule injection.
+- Expanded Android 13+ tunnel exclusions to cover CGNAT/Tailscale (`100.64.0.0/10`), link-local (`169.254.0.0/16`), and multicast/mDNS/Cast (`224.0.0.0/4`) alongside RFC1918 LAN subnets.
+- Localized Quick Settings tile status labels (`Connected` / `Disconnected` / `Connecting…`) in all 6 languages.
+- Upgraded the Iran app bypass preset to safely merge newly added defaults for existing Bypass VPN users without overwriting custom edits.
+- Refreshed Mod Info dialog with crisp vector GitHub & Telegram icons, installed patches list, once-per-version release notes, and `MOD ↑` / `MOD •` indicators.
 <!-- /preview -->
 
 ## [1.4.0](https://github.com/NaxonM/morphe-jumpjump-patches/compare/v1.3.1...v1.4.0) (2026-12-25)

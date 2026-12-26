@@ -23,7 +23,7 @@ private val IPV4_REGEX = Regex("^((25[0-5]|2[0-4]\\d|[01]?\\d\\d?)\\.){3}(25[0-5
 @Suppress("unused")
 val customDnsPatch = patch(
     name = "Custom DNS & LAN bypass",
-    description = "Set two IPv4 DNS servers for the tunnel (94.140.14.14 and 1.1.1.1 by default). Mark it unmetered on Android 10+ and exclude private LAN ranges on Android 13+.",
+    description = "Set two IPv4 DNS servers for the tunnel (94.140.14.14 and 1.1.1.1 by default). Mark it unmetered on Android 10+ and exclude LAN, CGNAT/Tailscale, link-local and multicast ranges on Android 13+.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_JUMPJUMP)

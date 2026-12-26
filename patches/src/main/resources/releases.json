@@ -1,28 +1,40 @@
 {
   "1.5.0": {
     "en": [
-      "The MOD button now shows an arrow when an update is available.",
-      "See which patches are in this build. Release notes appear once per version."
+      "Routing now supports an ad-block toggle, custom direct/blocked domains, and duplicate-safe sing-box rules.",
+      "Android 13+ excludes CGNAT/Tailscale (100.64/10), link-local (169.254/16), and multicast/mDNS (224/4) alongside LAN.",
+      "Quick Settings tile status is now localized in 6 languages, and upgrades merge missing Iranian apps safely.",
+      "MOD shows an arrow for updates and a dot for unread notes, with GitHub and Telegram icons in the dialog."
     ],
     "fa": [
-      "وقتی نسخهٔ جدیدی منتشر شود، کنار MOD یک پیکان می‌بینید.",
-      "فهرست پچ‌های همین نسخه را ببینید. تغییرات هر نسخه فقط یک بار نمایش داده می‌شود."
+      "در مسیریابی، کلید مسدودسازی تبلیغات، دامنه‌های مستقیم/مسدود دلخواه و جلوگیری از قواعد تکراری sing-box اضافه شد.",
+      "در اندروید ۱۳+ محدوده‌های CGNAT/Tailscale، لینک‌لوکال و multicast/mDNS هم کنار شبکهٔ محلی خارج از تونل می‌مانند.",
+      "وضعیت کاشی تنظیمات سریع به ۶ زبان بومی‌سازی شد و در آپدیت، اپ‌های جدید بدون پاک کردن تغییرات شما اضافه می‌شوند.",
+      "دکمهٔ MOD برای آپدیت پیکان و برای یادداشت خوانده‌نشده نقطه نشان می‌دهد و آیکون‌های گیت‌هاب و تلگرام اضافه شدند."
     ],
     "ar": [
-      "يظهر سهم بجانب MOD عند توفر تحديث.",
-      "اعرض التعديلات المثبتة. تظهر ملاحظات كل إصدار مرة واحدة."
+      "يدعم التوجيه الآن خيار حجب الإعلانات ونطاقات مخصصة مباشرة أو محجوبة ومنع تكرار قواعد sing-box.",
+      "في أندرويد ١٣+ تُستثنى نطاقات CGNAT/Tailscale وlink-local وmulticast/mDNS مع الشبكة المحلية.",
+      "تمت ترجمة حالة زر الإعدادات السريعة إلى ٦ لغات، ويضيف التحديث التطبيقات الإيرانية الناقصة دون مسح قائمتك.",
+      "يعرض زر MOD سهمًا للتحديثات ونقطة للملاحظات غير المقروءة مع أيقونات GitHub وTelegram."
     ],
     "ru": [
-      "Стрелка на кнопке MOD сообщает об обновлении.",
-      "Теперь видны установленные патчи. Список изменений открывается один раз для каждой версии."
+      "В маршрутизацию добавлены переключатель блокировки рекламы, свои прямые/блокируемые домены и защита от дублей в sing-box.",
+      "На Android 13+ вместе с LAN исключаются CGNAT/Tailscale (100.64/10), link-local (169.254/16) и multicast/mDNS (224/4).",
+      "Статус плитки быстрых настроек переведён на 6 языков; при обновлении недостающие приложения добавляются без сброса списка.",
+      "Кнопка MOD показывает стрелку при обновлении и точку для непрочитанных заметок, добавлены значки GitHub и Telegram."
     ],
     "tr": [
-      "Güncelleme olduğunda MOD düğmesinde bir ok görünür.",
-      "Yüklü yamaları görebilirsiniz. Sürüm notları her sürümde bir kez açılır."
+      "Yönlendirme artık reklam engelleme anahtarını, özel doğrudan/engelli alan adlarını ve yinelenmeyen sing-box kurallarını destekliyor.",
+      "Android 13+ üzerinde LAN ile birlikte CGNAT/Tailscale (100.64/10), link-local (169.254/16) ve multicast/mDNS (224/4) dışlanır.",
+      "Hızlı ayarlar kutucuğu 6 dile yerelleştirildi ve güncellemede eksik İran uygulamaları listenizi bozmadan eklenir.",
+      "MOD düğmesi güncellemeler için ok, okunmamış notlar için nokta gösterir; GitHub ve Telegram simgeleri eklendi."
     ],
     "zh": [
-      "有可用更新时，MOD 按钮会显示箭头。",
-      "可以查看已安装的补丁。每个版本的更新说明仅自动显示一次。"
+      "分流路由现支持广告拦截开关、自定义直连/拦截域名以及 sing-box 规则去重。",
+      "Android 13+ 现随局域网一并排除 CGNAT/Tailscale（100.64/10）、链路本地（169.254/16）和多播/mDNS（224/4）。",
+      "快捷设置磁贴状态已支持 6 种语言，升级时会在不覆盖自定义列表的前提下补齐预设应用。",
+      "MOD 按钮用箭头提示更新、用圆点提示未读说明，并加入了 GitHub 与 Telegram 图标。"
     ]
   }
 }

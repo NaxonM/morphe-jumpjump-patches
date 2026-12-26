@@ -13,7 +13,7 @@ private const val STARTUP_HELPER = "$EXTENSION_PACKAGE/StartupHelper;"
 @Suppress("unused")
 val irSplitTunnelingPatch = patch(
     name = "Preset Iran bypass list",
-    description = "On first launch, preset Split Tunneling to send 48 Iranian apps outside the VPN. Review the list in Bypass VPN.",
+    description = "Preset Split Tunneling to send 48 Iranian apps outside the VPN and safely add missing defaults when upgrading in Bypass VPN mode.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_JUMPJUMP)

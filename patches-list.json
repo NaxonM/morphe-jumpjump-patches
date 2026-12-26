@@ -4,7 +4,7 @@
   "patches": [
     {
       "name": "Bypass Iran domains & IPs",
-      "description": "Send Iranian domains, Iranian IPs and private IPs outside the VPN. Block known ad domains using Iran-v2ray-rules.",
+      "description": "Send Iranian domains, Iranian IPs and private IPs outside the VPN. Optionally block ad domains and add custom direct or blocked rules.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -29,7 +29,35 @@
           ]
         }
       ],
-      "options": []
+      "options": [
+        {
+          "key": "blockAds",
+          "title": "Block ad domains",
+          "description": "Block listed ad domains (geosite:ads from Iran-v2ray-rules) on Xray nodes.",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "customDirectDomains",
+          "title": "Extra direct domains",
+          "description": "Optional comma-separated domains/rules to send outside the VPN (e.g. example.ir, domain:mybank.com).",
+          "required": false,
+          "type": "kotlin.String",
+          "default": "",
+          "values": null
+        },
+        {
+          "key": "customBlockedDomains",
+          "title": "Extra blocked domains",
+          "description": "Optional comma-separated domains/rules to block inside the VPN (e.g. ads.example.com).",
+          "required": false,
+          "type": "kotlin.String",
+          "default": "",
+          "values": null
+        }
+      ]
     },
     {
       "name": "Clean Home & Settings UI",
@@ -62,7 +90,7 @@
     },
     {
       "name": "Custom DNS & LAN bypass",
-      "description": "Set two IPv4 DNS servers for the tunnel (94.140.14.14 and 1.1.1.1 by default). Mark it unmetered on Android 10+ and exclude private LAN ranges on Android 13+.",
+      "description": "Set two IPv4 DNS servers for the tunnel (94.140.14.14 and 1.1.1.1 by default). Mark it unmetered on Android 10+ and exclude LAN, CGNAT/Tailscale, link-local and multicast ranges on Android 13+.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -313,7 +341,7 @@
     },
     {
       "name": "Preset Iran bypass list",
-      "description": "On first launch, preset Split Tunneling to send 48 Iranian apps outside the VPN. Review the list in Bypass VPN.",
+      "description": "Preset Split Tunneling to send 48 Iranian apps outside the VPN and safely add missing defaults when upgrading in Bypass VPN mode.",
       "default": true,
       "category": null,
       "compatiblePackages": [

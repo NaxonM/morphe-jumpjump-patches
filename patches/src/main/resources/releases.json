@@ -1,0 +1,28 @@
+{
+  "1.5.0": {
+    "en": [
+      "The MOD button now shows an arrow when an update is available.",
+      "See which patches are in this build. Release notes appear once per version."
+    ],
+    "fa": [
+      "وقتی نسخهٔ جدیدی منتشر شود، کنار MOD یک پیکان می‌بینید.",
+      "فهرست پچ‌های همین نسخه را ببینید. تغییرات هر نسخه فقط یک بار نمایش داده می‌شود."
+    ],
+    "ar": [
+      "يظهر سهم بجانب MOD عند توفر تحديث.",
+      "اعرض التعديلات المثبتة. تظهر ملاحظات كل إصدار مرة واحدة."
+    ],
+    "ru": [
+      "Стрелка на кнопке MOD сообщает об обновлении.",
+      "Теперь видны установленные патчи. Список изменений открывается один раз для каждой версии."
+    ],
+    "tr": [
+      "Güncelleme olduğunda MOD düğmesinde bir ok görünür.",
+      "Yüklü yamaları görebilirsiniz. Sürüm notları her sürümde bir kez açılır."
+    ],
+    "zh": [
+      "有可用更新时，MOD 按钮会显示箭头。",
+      "可以查看已安装的补丁。每个版本的更新说明仅自动显示一次。"
+    ]
+  }
+}

@@ -1,5 +1,6 @@
 package app.jumpjump.patches.network
 
+import app.jumpjump.patches.shared.recordFeature
 import app.jumpjump.patches.shared.Constants.COMPATIBILITY_JUMPJUMP
 import app.jumpjump.patches.shared.Constants.EXTENSION_PACKAGE
 import app.jumpjump.patches.shared.methodRef
@@ -18,7 +19,7 @@ private const val IRAN_ROUTING_REWRITER = "$EXTENSION_PACKAGE/IranRoutingRewrite
 @Suppress("unused")
 val bypassIranDomainsPatch = patch(
     name = "Bypass Iran domains & IPs",
-    description = "Replaces bundled geoip.dat/geosite.dat (~27 MB -> 8.3 MB) with Chocolate4U Iran-v2ray-rules (geoip-lite + geosite) and routes Iranian domains (.ir, geosite:ir), Iranian/private IPs (geoip:ir, geoip:private) directly outside the tunnel while blocking geosite:ads (PersianBlocker + AdGuard).",
+    description = "Send Iranian domains, Iranian IPs and private IPs outside the VPN. Block known ad domains using Iran-v2ray-rules.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_JUMPJUMP)
@@ -66,5 +67,6 @@ val bypassIranDomainsPatch = patch(
         }
 
         check(hooked) { "Failed to locate Xvpnmobilesdk.proxyConnectorStart in vpn/service/h" }
+        recordFeature("routes")
     }
 }

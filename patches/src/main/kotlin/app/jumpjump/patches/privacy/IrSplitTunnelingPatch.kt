@@ -1,5 +1,6 @@
 package app.jumpjump.patches.privacy
 
+import app.jumpjump.patches.shared.recordFeature
 import app.jumpjump.patches.shared.Constants.COMPATIBILITY_JUMPJUMP
 import app.jumpjump.patches.shared.Constants.EXTENSION_PACKAGE
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
@@ -12,7 +13,7 @@ private const val STARTUP_HELPER = "$EXTENSION_PACKAGE/StartupHelper;"
 @Suppress("unused")
 val irSplitTunnelingPatch = patch(
     name = "Preset Iran bypass list",
-    description = "Sets Split Tunneling to \"Bypass VPN\" mode with 48 Iranian banking, messenger, map, transport, shopping, streaming, telecom, and government apps pre-selected on first launch.",
+    description = "On first launch, preset Split Tunneling to send 48 Iranian apps outside the VPN. Review the list in Bypass VPN.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_JUMPJUMP)
@@ -29,5 +30,6 @@ val irSplitTunnelingPatch = patch(
             0,
             "invoke-static {p0}, $STARTUP_HELPER->initIrSplitTunneling(Landroid/content/Context;)V"
         )
+        recordFeature("apps")
     }
 }

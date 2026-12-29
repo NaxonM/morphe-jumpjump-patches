@@ -1,5 +1,4 @@
-<!-- preview:1.6.0 -->
-## 1.6.0 (2026-12-28)
+## 1.6.0 (2026-12-29)
 
 - Added support for **JumpJump VPN 3.6.6** (`versionCode 366`) alongside **3.6.5** (`365`).
 - Replaced hardcoded `libgojni.so` offsets in **Verify bypass & no timeout** and **Custom package name** with dynamic ELF + Go `.gopclntab` symbol resolution and instruction-signature lookup for `ProxyService.checkRunTimeRoutine`. Fixed a Go `GCData` corruption bug (`9 → 1,117` pointer bits) by embedding the cert summary and package name inline right after `ret`/`bx lr` inside `(*CertInfo).String` and `x_sdk/utils.getPackageName`, leaving `.rodata`, `.data.rel.ro`, `.gopclntab`, `.noptrdata`, and `.data` untouched (`gcdata bits: 9 → 9`).
@@ -18,7 +17,6 @@
 - Non-VPN debloat & safety pass: replaced `WebSettings.getDefaultUserAgent` with a static `Build.*` UA string, removed `WorkManager`/`Room`/`EmojiCompat`/`Picasso`/`ActionBroadcastReceiver` and `flutter_inappwebview_android` (including all 5 manifest activities), stubbed `FirebaseAnalytics` and `Crashlytics` (added `didCrashOnPreviousExecution: false`, kept `didReinitializeFirebaseCore` & `getPluginConstantsForFirebaseApp` intact) while keeping **Firebase Remote Config** (`jj_xconfig_urls`) alive, kept `webview_flutter` (CAPTCHA/Privacy/Terms), `share_plus`, and `NOTICES.Z`, replaced the ad PNG stub with a valid 68 B transparent `RGBA(0,0,0,0)` PNG, disabled `FileLogger`, `adxServiceStart`, and `apiCallLoggerStart`, upgraded `StartupHelper.scrubResiduals()` to `SCRUB_VERSION = 3` (adding `no_backup/androidx.work.workdb*` + lifecycle cleanup of Dart's `last_app.log` on `onActivityStopped`/`onDestroy`), and added `DexDependencyResolver` (11-category root-reachability BFS + inheritance closure, rescuing 200 transitive deps incl. `org.apache.tika` for `file_picker`; restored the 4 `org/apache/tika/` metadata/MIME resources, `51 KiB` compressed). Result on `3.6.6`: `62,806` of `83,026` classes removed (`-75.6%`, 1 DEX dropped vs `1.5.0`), `0` broken `superclass`/`interface` refs, `126.88 MiB` (`arm64`) / `118.01 MiB` (`armv7`).
 - Throttled `HomeBadge` `PixelCopy` checks (buffer reuse, drag skip, 600 ms touch throttle, pause on focus loss) and fixed `MOD` pill visibility after auto-returning from `Connecting...` to Connected Home.
 - Added `scripts/repack_deflated.py` (`extractNativeLibs=true` + deflate-6 `.so`, `zipalign -f -P 16 4`, hardened AXML `<application>` parser, mandatory `--keystore`/`--ks-alias`/`--expected-sha256` with `env:` passwords and no debug keystore fallback).
-<!-- /preview -->
 
 ## 1.5.0 (2026-12-26)
 
